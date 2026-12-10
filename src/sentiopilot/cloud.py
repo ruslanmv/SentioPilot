@@ -74,7 +74,10 @@ class OllaBridge:
                                  "stream": False, "temperature": 0.1, "max_tokens": 550})
         if response.get("ollabridge", {}).get("stub") is True:
             raise CloudError("OllaBridge returned an offline stub, not a real inference")
-        raw = response["choices"][0]["message"]["content"].strip()
+        raw = response["choices"][0]["message"]["content"]
+        if not isinstance(raw, str) or not raw.strip():
+            raise CloudError("OllaBridge returned an empty or non-text completion")
+        raw = raw.strip()
         raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
         return validate_insight(json.loads(raw), {x["id"] for x in evidence})
 

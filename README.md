@@ -63,7 +63,7 @@ Use --clusters N to override automatic cluster selection. Every cluster retains 
 
 Default base: https://ruslanmv-ollabridge-cloud.hf.space/v1
 
-Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The upstream default model is qwen2.5:1.5b; choose an authorized stronger model or available alias for research. The gateway may require an API key. Stub responses are rejected. See the upstream repository for model discovery and authentication. The --ai flag generates one structured insight per cluster with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
+Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The upstream default model is qwen2.5:1.5b; choose an authorized stronger model or available alias for research. The gateway may require an API key. Stub responses are rejected. See the upstream repository for model discovery and authentication. The --ai flag generates one structured insight per cluster plus a balanced cross-cluster executive synthesis with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
 
 Read [provider configuration](docs/ollabridge.md) and [workflow methodology](docs/research-workflow.md).
 

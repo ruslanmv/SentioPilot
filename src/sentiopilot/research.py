@@ -120,7 +120,8 @@ def pick_evidence(indices, vectors, center, rows, coded, limit=6):
         for pos in np.argsort(-sims, kind="stable"):
             j = indices[int(pos)]
             if j != i and len(neighbors) < 3:
-                neighbors.append({"id": rows[j]["id"], "similarity": round(float(sims[pos]), 3)})
+                neighbors.append({"id": rows[j]["id"], "similarity": round(float(sims[pos]), 3),
+                                  "text": rows[j]["text"], "likes": rows[j]["likes"]})
         record = rows[i]
         evidence.append({"id": record["id"], "text": record["text"], "likes": record["likes"],
                          "score": coded[record["id"]]["research_score"], "reason": reason,
@@ -177,7 +178,7 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
                 insight = cloud.cluster_insight(aliased, len(idx), terms, question)
                 insight["evidence_ids"] = [aliases[x] for x in insight["evidence_ids"]]
                 method = "ollabridge"
-            except (CloudError, ValueError, KeyError, IndexError, TypeError):
+            except (CloudError, ValueError, KeyError, IndexError, TypeError, AttributeError):
                 failures += 1
         clusters.append({"id": cid, "count": len(idx), "share": len(idx)/len(rows), "terms": terms,
                          "topics": topics, "firsthand_candidates": sum(coded[rows[i]["id"]]["firsthand"] for i in idx),
@@ -185,7 +186,25 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
         points.extend({"id": rows[i]["id"], "cluster": cid, "x": float(coords[i, 0]),
                        "y": float(coords[i, 1]), "score": coded[rows[i]["id"]]["research_score"]}
                       for i in idx)
-    report = {"question": question, "created_at": now(), "source_sha256": digest(source),
+    # Cross-cluster synthesis uses a balanced set of selected evidence, not just the largest cluster.
+    cross = [c["evidence"][0] for c in clusters]
+    overview = {"title": "Conversation directions", "direction": "Compare the cluster findings below.",
+                "insight": "Cluster sizes describe this corpus. Distinct groups may express competing views.",
+                "action": "Review the evidence from each cluster and validate the proposed actions with a broader sample.",
+                "caveat": "Descriptive overview; no accepted cross-cluster AI synthesis.",
+                "evidence_ids": [e["id"] for e in cross]}
+    overview_method = "descriptive_baseline"
+    if use_ai:
+        try:
+            aliases = {f"E{j+1}": e["id"] for j, e in enumerate(cross)}
+            selected = [{"id": a, "text": e["text"]} for a, e in zip(aliases, cross)]
+            overview = cloud.cluster_insight(selected, len(rows), [],
+                "Cross-cluster synthesis: " + question + " Compare perspectives, identify tensions and propose a prioritized next action. These excerpts are balanced examples, not proportional samples.")
+            overview["evidence_ids"] = [aliases[x] for x in overview["evidence_ids"]]
+            overview_method = "ollabridge"
+        except (CloudError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+            pass
+    report = {"question": question, "overview": overview, "overview_method": overview_method, "created_at": now(), "source_sha256": digest(source),
               "coverage": baseline["collection"], "total": len(rows), "empty_excluded": len(original)-len(rows),
               "backend": backend, "silhouette": quality, "ai_requested": use_ai,
               "model": cloud.model if use_ai else None,
@@ -209,6 +228,12 @@ def render_report(report):
              f"Analyzed nonempty comments: {report['total']} | Clusters: {len(report['clusters'])}",
              f"Embedding backend: {report['backend']} | AI fallbacks: {report['ai_failures']}",
              "", "## Executive overview", ""]
+    if report.get("overview"):
+        overview = report["overview"]
+        lines += [overview["title"], "", overview["insight"], "", "**Priority action:** " + overview["action"],
+                  "", "**Caveat:** " + overview["caveat"], "",
+                  "Evidence IDs: " + ", ".join(overview["evidence_ids"]), "",
+                  "Synthesis method: " + report["overview_method"], ""]
     for c in report["clusters"]:
         i = c["insight"]
         lines += [f"- {c['id']} ({c['count']} comments, {c['share']:.1%}): {i['title']} — {i['direction']}"]

@@ -29,10 +29,13 @@ class ResearchTests(unittest.TestCase):
             r=research(root/"input.jsonl",root/"out",k=3)
             self.assertEqual(sum(c["count"] for c in r["clusters"]),9)
             self.assertEqual(len(r["points"]),9)
+            self.assertEqual(r["overview_method"], "descriptive_baseline")
             self.assertTrue((root/"out/research_report.md").exists())
             for c in r["clusters"]:
                 for e in c["evidence"]:
                     self.assertNotIn(e["id"],[n["id"] for n in e["similar"]])
+                    for n in e["similar"]:
+                        self.assertTrue(n["text"])
 
     def test_ai(self):
         with tempfile.TemporaryDirectory() as d:
@@ -41,6 +44,7 @@ class ResearchTests(unittest.TestCase):
                 research(root/"input.jsonl",root/"out",cloud=MockCloud(),use_ai=True)
             r=research(root/"input.jsonl",root/"out",k=3,cloud=MockCloud(),use_ai=True,allow_model_processing=True)
             self.assertEqual(r["ai_failures"],0)
+            self.assertEqual(r["overview_method"], "ollabridge")
             for c in r["clusters"]:
                 self.assertEqual(c["method"],"ollabridge")
                 self.assertIn(c["insight"]["evidence_ids"][0],[e["id"] for e in c["evidence"]])

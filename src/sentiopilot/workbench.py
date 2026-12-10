@@ -97,6 +97,14 @@ clusters=result["clusters"]
 by_id={x["id"]:x for x in clusters}
 with overview:
     st.subheader("Where the conversation is going")
+    if result.get("overview"):
+        o = result["overview"]
+        with st.container(border=True):
+            st.write(o["title"])
+            st.write(o["insight"])
+            st.markdown("**Priority action**")
+            st.write(o["action"])
+            st.caption(o["caveat"] + " | " + result["overview_method"])
     frame=pd.DataFrame([{"Cluster":x["id"],"Comments":x["count"],"Direction":x["insight"]["title"]} for x in clusters])
     fig=px.bar(frame,x="Comments",y="Cluster",orientation="h",color="Cluster",hover_data=["Direction"],
                color_discrete_sequence=px.colors.qualitative.Safe)
@@ -135,7 +143,12 @@ with evidence:
                 st.caption("Referenced by cluster insight")
             if item["similar"]:
                 st.write("Nearest comments (cosine similarity)")
-                st.dataframe(pd.DataFrame(item["similar"]),hide_index=True)
+                with st.expander("Read similar comments", expanded=False):
+                    for neighbor in item["similar"]:
+                        st.caption(f"Similarity {neighbor['similarity']:.3f} · Evidence ID {neighbor['id']}")
+                        if "text" in neighbor:
+                            st.text(neighbor["text"])
+                        st.divider()
     source_path = root / "comments.jsonl"
     if not source_path.exists():
         source_path = root / "imported.jsonl"
@@ -151,6 +164,13 @@ with evidence:
                     st.info("ID not found in local source")
 with report:
     st.subheader("Findings and recommended next actions")
+    if result.get("overview"):
+        with st.container(border=True):
+            st.markdown("**Executive synthesis**")
+            st.write(result["overview"]["insight"])
+            st.write(result["overview"]["action"])
+            st.caption(result["overview"]["caveat"])
+            st.write("Evidence IDs: " + ", ".join(result["overview"]["evidence_ids"]))
     for x in clusters:
         with st.container(border=True):
             st.markdown(f"**{x['id']} — {x['insight']['title']}**")

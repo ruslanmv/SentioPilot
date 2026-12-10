@@ -14,3 +14,5 @@ Cluster share uses nonempty unique comment records as the denominator, not uniqu
 For reproducibility, record source hash, backend, model, cluster count, codebook and collection time. Pin the model revision and perform sensitivity analysis for publication-grade studies. The workbench is not an inferential statistical instrument.
 
 Keep the local research.json, source data and report private; redact evidence IDs, excerpts and any identifying model output before sharing. API-derived data must be handled under the applicable approvals and retention requirements.
+
+The executive synthesis balances one representative comment from each cluster, and references original local evidence IDs. It is an additional exploratory model call when AI is enabled. Neighbor excerpts are available directly in the private dashboard, without a separate source lookup.
