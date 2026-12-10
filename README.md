@@ -61,7 +61,7 @@ Use --clusters N to override automatic cluster selection. Every cluster retains 
 
 ### OllaBridge Cloud
 
-Default base: https://ruslanmv-ollabridge-cloud.hf.space/v1
+Default base: https://app.ollabridge.com/v1
 
 Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The upstream default model is qwen2.5:1.5b; choose an authorized stronger model or available alias for research. The gateway may require an API key. Stub responses are rejected. See the upstream repository for model discovery and authentication. The --ai flag generates one structured insight per cluster plus a balanced cross-cluster executive synthesis with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
 
@@ -103,3 +103,7 @@ See [scientific methodology](docs/methodology.md), [privacy](docs/privacy.md), [
 Version 0.2.0 is an exploratory research implementation. Automated offline tests do not establish scientific validity or confirm live provider availability. The sample is self-selected; commentary and AI-generated insights are not verified claims or representative population estimates.
 
 MIT license for source code only. Third-party comments and model weights remain subject to their own terms.
+
+## Device pairing
+
+Sign in at https://app.ollabridge.com and generate a fresh device code. Run `sentiopilot pair` and enter the code at the secure prompt; then run `sentiopilot models`. CLI tokens are stored in the user's local configuration, outside the repository. Use `sentiopilot unpair` to remove the local copy; revoke the device in the OllaBridge account separately. Never share credentials in GitHub or chat.

@@ -2,7 +2,7 @@
 
 SentioPilot uses the documented OllaBridge Cloud gateway, not Ollama's separate cloud service.
 
-- Default base URL: https://ruslanmv-ollabridge-cloud.hf.space/v1
+- Default base URL: https://app.ollabridge.com/v1
 - Chat: POST /v1/chat/completions (legacy /ollama/v1 also supported)
 - Model discovery: GET /v1/models
 - Optional embeddings: POST /ollama/api/embeddings (model and prompt)
@@ -16,3 +16,7 @@ The research command uses the model once per cluster, passing up to six selected
 The response is validated for schema and existing evidence IDs; semantic grounding is not guaranteed. Invalid or unavailable model output is visibly replaced by a descriptive baseline. Embedding failures are surfaced, not silently switched to another algorithm.
 
 The default endpoint and model follow published documentation; actual availability depends on the gateway, credentials and relay. No live model response has been verified as part of the automated tests.
+
+## Device pairing
+
+The production server is https://app.ollabridge.com. POST /pair exchanges a fresh signed-in account pairing code for a device token; GET /v1/models and POST /v1/chat/completions use that token as a Bearer credential. The CLI pair command stores it locally with restrictive file permissions and binds it to the base URL. No token or pairing code appears in reports. Select a model from authorized discovery. Pairing is distinct from YouTube access and external-data processing permission. Live pairing was not verified in the authoring environment.

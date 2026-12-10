@@ -15,6 +15,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="sentiopilot", description="Computational social research")
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
+    pair_parser = sub.add_parser("pair", help="Link this local SentioPilot installation to OllaBridge")
+    pair_parser.add_argument("--server", default="https://app.ollabridge.com")
+    sub.add_parser("unpair", help="Remove locally stored token")
+    sub.add_parser("models", help="List authorized OllaBridge models")
     c = sub.add_parser("collect")
     c.add_argument("url")
     c.add_argument("--output", required=True)
@@ -48,6 +52,23 @@ def main(argv=None):
     p.add_argument("--yes", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if args.command == "pair":
+            from getpass import getpass
+            from .pairing import pair, save_token
+            base, token = pair(getpass("OllaBridge pairing code: "), args.server)
+            save_token(base, token)
+            print("Device paired; token saved to local user configuration.")
+            return 0
+        if args.command == "unpair":
+            from .pairing import forget_token
+            forget_token()
+            print("Local token removed. Revoke the device on your OllaBridge dashboard if needed.")
+            return 0
+        if args.command == "models":
+            from .cloud import OllaBridge
+            result = OllaBridge().models()
+            print(json.dumps([x["id"] for x in result.get("data", [])], indent=2))
+            return 0
         if args.command == "collect":
             result = collect(YouTubeClient(os.environ.get("YOUTUBE_API_KEY")), args.url, args.output,
                              args.max_comments, not args.no_replies)

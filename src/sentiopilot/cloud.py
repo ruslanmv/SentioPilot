@@ -6,7 +6,10 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-DEFAULT_BASE = "https://ruslanmv-ollabridge-cloud.hf.space/v1"
+from .pairing import load_token, NoRedirect
+from urllib.request import build_opener
+
+DEFAULT_BASE = "https://app.ollabridge.com/v1"
 
 
 class CloudError(RuntimeError):
@@ -26,7 +29,7 @@ class OllaBridge:
     def __init__(self, base=None, model=None, key=None, embedding_model=None, timeout=180):
         self.base = (base or os.getenv("OLLABRIDGE_BASE_URL") or DEFAULT_BASE).rstrip("/")
         self.model = model or os.getenv("OLLABRIDGE_MODEL") or "qwen2.5:1.5b"
-        self.key = key if key is not None else os.getenv("OLLABRIDGE_API_KEY", "")
+        self.key = key if key is not None else (os.getenv("OLLABRIDGE_API_KEY") or load_token(self.base))
         self.embedding_model = embedding_model or os.getenv("OLLABRIDGE_EMBEDDING_MODEL", "")
         self.timeout = timeout
         u = urlparse(self.base)
@@ -44,7 +47,7 @@ class OllaBridge:
         request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode() if payload is not None else None,
                           headers=headers, method="POST" if payload is not None else "GET")
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with build_opener(NoRedirect()).open(request, timeout=self.timeout) as response:
                 return json.load(response)
         except (HTTPError, URLError, TimeoutError, ValueError):
             raise CloudError("OllaBridge request failed; check model availability, relay, credentials and timeout") from None
