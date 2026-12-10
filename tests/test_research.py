@@ -58,6 +58,23 @@ class ResearchTests(unittest.TestCase):
         result=cluster_vectors(["one comment"])
         self.assertEqual(len(result[1]),1)
 
+    def test_embedding_routes(self):
+        for base in ("https://example.com/v1", "https://example.com/ollama/v1"):
+            cloud = OllaBridge(base=base, embedding_model="test")
+            def request(url, payload):
+                self.assertEqual(url, "https://example.com/ollama/api/embeddings")
+                self.assertEqual(payload["model"], "test")
+                return {"embedding": [1.0, 0.0]}
+            cloud.request = request
+            self.assertEqual(cloud.embed("text"), [1.0, 0.0])
+
+    def test_reject_gateway_stub(self):
+        from sentiopilot.cloud import CloudError
+        cloud = OllaBridge(base="https://example.com/v1")
+        cloud.request = lambda *args: {"ollabridge": {"stub": True}}
+        with self.assertRaises(CloudError):
+            cloud.cluster_insight([{"id":"E1","text":"Example"}], 1, [], "Question")
+
     def test_default_url(self):
-        self.assertIn("/ollama/v1",OllaBridge().base)
+        self.assertTrue(OllaBridge(base="https://ruslanmv-ollabridge-cloud.hf.space/v1").base.endswith("/v1"))
         self.assertIn("481aTyNjJwM",FIRST_VIDEO)

@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-DEFAULT_BASE = "https://ruslanmv-ollabridge.hf.space/ollama/v1"
+DEFAULT_BASE = "https://ruslanmv-ollabridge-cloud.hf.space/v1"
 
 
 class CloudError(RuntimeError):
@@ -55,7 +55,7 @@ class OllaBridge:
     def embed(self, text):
         if not self.embedding_model:
             raise ValueError("Set OLLABRIDGE_EMBEDDING_MODEL to a model available on your relay")
-        result = self.request(self.base.removesuffix("/v1") + "/api/embeddings",
+        result = self.request(self.base.removesuffix("/v1").removesuffix("/ollama") + "/ollama/api/embeddings",
                               {"model": self.embedding_model, "prompt": redact(text)})
         return result["embedding"]
 
@@ -72,6 +72,8 @@ class OllaBridge:
                                 {"model": self.model, "messages": [{"role": "system", "content": system},
                                  {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
                                  "stream": False, "temperature": 0.1, "max_tokens": 550})
+        if response.get("ollabridge", {}).get("stub") is True:
+            raise CloudError("OllaBridge returned an offline stub, not a real inference")
         raw = response["choices"][0]["message"]["content"].strip()
         raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw, flags=re.I)
         return validate_insight(json.loads(raw), {x["id"] for x in evidence})

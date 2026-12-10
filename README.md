@@ -4,7 +4,7 @@
 
 An open-source research workbench for turning the comments and replies of a single YouTube video into conversation clusters, significant testimonies, similar comments, evidence-linked AI findings and actionable research reports.
 
-AI provider: [OllaBridge Cloud](https://ollabridge.com/). The dashboard runs locally. No credentials or real comment datasets are bundled.
+AI provider: [OllaBridge Cloud](https://github.com/ruslanmv/ollabridge-cloud). The dashboard runs locally. No credentials or real comment datasets are bundled.
 
 ## Quick start — offline demo
 
@@ -61,9 +61,9 @@ Use --clusters N to override automatic cluster selection. Every cluster retains 
 
 ### OllaBridge Cloud
 
-Default base: https://ruslanmv-ollabridge.hf.space/ollama/v1
+Default base: https://ruslanmv-ollabridge-cloud.hf.space/v1
 
-Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The documented default model is qwen2.5:1.5b; a stronger paired relay model is recommended. The --ai flag generates one structured insight per cluster with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
+Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The upstream default model is qwen2.5:1.5b; choose an authorized stronger model or available alias for research. The gateway may require an API key. Stub responses are rejected. See the upstream repository for model discovery and authentication. The --ai flag generates one structured insight per cluster with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
 
 Read [provider configuration](docs/ollabridge.md) and [workflow methodology](docs/research-workflow.md).
 

@@ -2,12 +2,12 @@
 
 SentioPilot uses the documented OllaBridge Cloud gateway, not Ollama's separate cloud service.
 
-- Default base URL: https://ruslanmv-ollabridge.hf.space/ollama/v1
-- Chat: POST /ollama/v1/chat/completions
-- Model discovery: GET /ollama/v1/models
+- Default base URL: https://ruslanmv-ollabridge-cloud.hf.space/v1
+- Chat: POST /v1/chat/completions (legacy /ollama/v1 also supported)
+- Model discovery: GET /v1/models
 - Optional embeddings: POST /ollama/api/embeddings (model and prompt)
 
-See https://ruslanmv-ollabridge.hf.space/docs-page and https://ollabridge.com/ for details.
+Authoritative upstream: https://github.com/ruslanmv/ollabridge-cloud — see README, docs/CLIENTS.md, and src/ollabridge_cloud/api/compat.py and api/ollama_proxy.py. API-key requirements depend on the deployment. Set a valid Bearer token when required. For the standalone authenticated inference gateway, configure its base URL and a supported model alias such as summary-fast; the native embeddings endpoint is specific to the cloud relay. Stub responses are explicitly rejected.
 
 Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL (default qwen2.5:1.5b) and, when needed, OLLABRIDGE_API_KEY. Choose a stronger available model on your paired relay for higher-quality synthesis. Cloud embeddings require OLLABRIDGE_EMBEDDING_MODEL; the model must actually be available on the relay. The lexical and local semantic backends require no cloud embedding calls.
 
