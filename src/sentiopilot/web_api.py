@@ -1,5 +1,6 @@
 """Local-only HTTP API for the React research studio."""
 import json
+import hmac
 import os
 import re
 import threading
@@ -30,17 +31,25 @@ class RunInput(BaseModel):
 class PairInput(BaseModel):
     code: str = Field(max_length=32)
 
-def create_app(root=None, static=None, runner=run_studio):
+def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key=""):
+    if hosted_mode not in ("local","demo","private"):
+        raise ValueError("Invalid hosting mode")
+    if hosted_mode=="private" and len(access_key)<24:
+        raise ValueError("Private hosting requires a random access key of at least 24 characters")
     root=Path(root or os.environ.get("SENTIO_RESULTS","results/web")).resolve()
     root.mkdir(parents=True,exist_ok=True)
     static=Path(static or os.environ.get("SENTIO_WEB_DIST","web/dist")).resolve()
     app=FastAPI(title="SentioPilot local API",docs_url=None,redoc_url=None,openapi_url=None)
-    app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
+    if hosted_mode=="local":
+        app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
     lock=threading.Lock()
     jobs={}
     @app.middleware("http")
     async def protect(request:Request, call_next):
         if request.url.path.startswith("/api/"):
+            if hosted_mode=="private" and request.url.path!="/api/bootstrap" and not hmac.compare_digest(request.headers.get("x-sentio-access","").encode(),access_key.encode()):
+                from fastapi.responses import JSONResponse
+                return JSONResponse({"detail":"Private workspace access key required"},status_code=401,headers={"Cache-Control":"no-store"})
             if request.headers.get("sec-fetch-site")=="cross-site":
                 from fastapi.responses import JSONResponse
                 return JSONResponse({"detail":"Cross-site requests denied"},status_code=403)
@@ -67,6 +76,8 @@ def create_app(root=None, static=None, runner=run_studio):
             meta=json.loads((p/"studio.json").read_text())
             research=json.loads((p/"research.json").read_text())
             coverage=research.get("coverage") or {}
+            if hosted_mode=="demo" and not meta.get("demo"):
+                raise HTTPException(404,"Report not available")
             if coverage.get("source")=="youtube_api":
                 stamp=coverage.get("collected_at")
                 if not stamp or datetime.now(timezone.utc)-datetime.fromisoformat(stamp)>=timedelta(days=30):
@@ -76,14 +87,25 @@ def create_app(root=None, static=None, runner=run_studio):
         except (OSError,ValueError,TypeError):
             raise HTTPException(404,"Report not available") from None
 
+    @app.get("/api/bootstrap")
+    def bootstrap():
+        return {"mode":hosted_mode,"requires_access_key":hosted_mode=="private"}
+
+    @app.get("/api/health")
+    def health():
+        return {"status":"ok"}
+
     @app.get("/api/settings")
     def settings():
+        if hosted_mode=="demo":
+            return {"youtube_configured":False,"cloud_configured":False,"model":"offline","server":DEFAULT_BASE}
         return {"youtube_configured":bool(os.getenv("YOUTUBE_API_KEY")),
                 "cloud_configured":bool(os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE)),
                 "model":os.getenv("OLLABRIDGE_MODEL","qwen2.5:1.5b"),"server":DEFAULT_BASE}
 
     @app.post("/api/pair")
     def connect(body:PairInput):
+        if hosted_mode=="demo": raise HTTPException(403,"Pairing is disabled in public demo mode")
         try:
             base,token=pair(body.code,DEFAULT_BASE)
             save_token(base,token)
@@ -93,6 +115,7 @@ def create_app(root=None, static=None, runner=run_studio):
 
     @app.get("/api/models")
     def models():
+        if hosted_mode=="demo": raise HTTPException(403,"Model discovery is disabled in public demo mode")
         try:
             return {"models":[m["id"] for m in OllaBridge(base=DEFAULT_BASE).models().get("data",[])]}
         except (RuntimeError,ValueError,KeyError):
@@ -100,6 +123,9 @@ def create_app(root=None, static=None, runner=run_studio):
 
     @app.post("/api/runs",status_code=202)
     def start(body:RunInput):
+        if hosted_mode=="demo":
+            if not body.demo: raise HTTPException(403,"Public Space supports only the synthetic demo")
+            body=RunInput(demo=True,use_ai=False,profile="employment",backend="lexical")
         if body.profile not in ("auto","employment","general") or body.backend not in ("lexical","semantic","cloud"):
             raise HTTPException(400,"Invalid research settings")
         cloud=None
@@ -116,6 +142,19 @@ def create_app(root=None, static=None, runner=run_studio):
                 cloud=OllaBridge(base=DEFAULT_BASE,model=body.model)
                 if not cloud.key: raise HTTPException(400,"Pair OllaBridge in Settings first.")
         with lock:
+            if hosted_mode=="demo":
+                for rid,j in jobs.items():
+                    if j["status"] in ("running","complete"):
+                        return {"id":rid}
+                for p in root.iterdir():
+                    if re.fullmatch(r"[a-f0-9]{32}",p.name) and not p.is_symlink():
+                        try:
+                            if json.loads((p/"studio.json").read_text()).get("demo"):
+                                return {"id":p.name}
+                        except (OSError,ValueError): pass
+                if len(jobs)>=3: raise HTTPException(503,"Demo retry limit reached; restart the Space")
+            if hosted_mode=="private" and sum(p.is_dir() for p in root.iterdir())>=50:
+                raise HTTPException(409,"Workspace run limit reached; remove old results or restart the Space")
             if any(j["status"]=="running" for j in jobs.values()):
                 raise HTTPException(409,"A research run is already active.")
             rid=uuid.uuid4().hex
@@ -145,6 +184,7 @@ def create_app(root=None, static=None, runner=run_studio):
             if run_id in jobs:
                 return json.loads(json.dumps(jobs[run_id]))
         if (folder(run_id)/"studio.json").is_file():
+            if hosted_mode=="demo": read_report(run_id)
             return {"status":"complete","stage":"report","detail":"Report saved","metrics":{}}
         raise HTTPException(404,"Run not found")
 
@@ -166,6 +206,7 @@ def create_app(root=None, static=None, runner=run_studio):
             if not re.fullmatch(r"[a-f0-9]{32}",p.name) or p.is_symlink(): continue
             try:
                 meta=json.loads((p/"studio.json").read_text())
+                if hosted_mode=="demo" and not meta.get("demo"): continue
                 result.append({"id":p.name,"demo":meta["demo"],"video_id":meta["video_id"]})
             except (OSError,ValueError,KeyError): continue
             if len(result)>=30: break

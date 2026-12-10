@@ -1,5 +1,9 @@
 # SentioPilot
 
+## Deploy to Hugging Face Spaces
+
+The [hf/](hf/) folder contains the Docker Space deployment configuration, staging script and uploader. See [deployment instructions](hf/DEPLOYMENT.md). No Streamlit required. Public demo is synthetic-only; use a private Space and runtime secrets for real YouTube and OllaBridge research.
+
 ## React Research Studio (v0.4)
 
 **The primary UI is now React + TypeScript + Vite. No Streamlit installation is required.** Paste a YouTube URL, watch actual collection and analysis milestones, then explore the evidence-linked report.

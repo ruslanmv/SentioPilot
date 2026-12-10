@@ -1,0 +1,7 @@
+.env
+.env.*
+results/
+data/
+web/node_modules/
+web/dist/
+**/__pycache__/
