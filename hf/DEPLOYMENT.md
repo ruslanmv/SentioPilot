@@ -53,3 +53,9 @@ This is a single shared workspace for trusted collaborators, not multi-tenant Sa
 Storage is ephemeral by default, so results and device pairing may be lost on restart. If using a persistent storage mount, configure SENTIO_RESULTS to its path and implement retention/deletion; mode-specific directories separate demo and private data. The private workspace limits run directories to 50; one active run per process. Public demo retries are bounded. The API blocks expired YouTube API reports but does not automatically delete files. Review platform permissions and retention obligations before live research. Do not expose private reports or share credentials.
 
 Docker Spaces documentation: https://huggingface.co/docs/hub/en/spaces-sdks-docker
+
+## Deploy from GitHub Actions (existing ruslanmv/SentioPilot Space)
+
+Create a fine-grained Hugging Face token with write access to this Space only at https://huggingface.co/settings/tokens. Store it as a GitHub **repository Actions secret** named `HF_TOKEN` at https://github.com/ruslanmv/SentioPilot/settings/secrets/actions/new. Never paste the token into chat, a file, or workflow inputs.
+
+Review the manual deployment workflow at .github/workflows/deploy-hf.yml, then open https://github.com/ruslanmv/SentioPilot/actions/workflows/deploy-hf.yml and choose **Run workflow** on main. The runner uploads to the existing private Space. The uploader checks private visibility. It does not configure runtime credentials; add the research secrets in Hugging Face Space Settings separately. A successful upload is not proof that the Docker build or live AI inference succeeded: inspect the Space logs after uploading. Revoke the deployment token when no longer needed.
