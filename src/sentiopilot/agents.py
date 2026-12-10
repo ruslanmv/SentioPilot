@@ -205,7 +205,7 @@ def extend_report(report, output, agents=None, selected_ids=None, cloud=None, us
             chapters={c["agent_id"]:c for c in previous["chapters"]}
     model=cloud.model if use_ai else None
     for a in chosen:
-        key=fingerprint({"agent":a,"model":model,"version":VERSION})
+        key=fingerprint({"agent":a,"model":model,"endpoint":cloud.base if use_ai else None,"version":VERSION})
         old=chapters.get(a["id"])
         if old and old.get("run_key")==key and old["status"] in ("ollabridge","offline"):
             if progress: progress(a["id"],"reused")
@@ -225,7 +225,7 @@ def extend_report(report, output, agents=None, selected_ids=None, cloud=None, us
     epool=[e for e in pool if e["id"] in referenced]
     editorial_selection=select_evidence(editor,epool or pool)
     editorial,status=draft(editor,editorial_selection,question,method,cloud if use_ai else None,
-                            [c["title"]+": "+c["summary"] for c in ordered])
+                            [c["title"]+": "+c["paragraphs"][0]["text"] for c in ordered])
     result={"version":VERSION,"created_at":now(),"source_hash":source_hash,"question":question,"source_method":method,
             "source_records":total,"evidence_pool_size":len(pool),"chapters":ordered,
             "editor":{"title":editor["title"],"status":status,"model":model,**editorial},

@@ -1,6 +1,7 @@
 """Streamlit controls for extending reports and inspecting chapter evidence."""
 import json
 from pathlib import Path
+from importlib.resources import files
 import streamlit as st
 from sentiopilot.agents import load_agents, extend_report, fingerprint, render_extended
 from sentiopilot.cloud import OllaBridge
@@ -50,12 +51,17 @@ def render_agents(source, output, server, model_name, namespace):
             except (ValueError,RuntimeError,OSError,KeyError) as exc:
                 st.error(str(exc))
     path=output/"extended_report.json"
-    if not path.exists():
+    bundled = not path.exists() and namespace == "curated"
+    if not path.exists() and not bundled:
         st.info("Select agents and generate the extended report. Offline mode creates evidence-review worksheets.")
         return
     try:
-        report=json.loads(path.read_text(encoding="utf-8"))
-        if report["source_hash"]!=fingerprint(source):
+        if bundled:
+            report=json.loads(files("sentiopilot").joinpath("profiles","first_case_extended_example.json").read_text(encoding="utf-8"))
+            st.info("Showing the bundled, manually authored example. Generate your own agent report above to replace this view.")
+        else:
+            report=json.loads(path.read_text(encoding="utf-8"))
+        if not bundled and report["source_hash"]!=fingerprint(source):
             st.warning("The saved extension belongs to a different source. Generate a new extension.")
             return
     except (ValueError,OSError,KeyError):

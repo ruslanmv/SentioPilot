@@ -122,3 +122,5 @@ sentiopilot extend --results results/first-video --ai --allow-model-processing -
 ```
 
 Open the dashboard's Extended report tab, select specialists, and generate or extend the report. Custom JSON agent configurations and partial reruns are supported. Each chapter retains evidence-linked paragraphs and actions, per-agent status and limitations. Offline mode produces worksheets, not fabricated AI findings. No external sources are collected by these agents.
+
+The first case also includes a [manually authored 12-chapter example](case_studies/ai_tech_layoffs/extended-report-example.md), visible in the dashboard before generating an agent extension. It is not a live model output or a complete corpus analysis.

@@ -1,0 +1,711 @@
+{
+  "version": 1,
+  "question": "How do people describe job displacement, AI-related uncertainty and possible responses?",
+  "source_method": "Manually authored illustrative extended report from the user-supplied excerpt; 18 previously selected accounts plus 8 supplemental paraphrased observations. No live collection or OllaBridge inference.",
+  "source_records": 18,
+  "evidence_pool_size": 26,
+  "chapters": [
+    {
+      "agent_id": "career_promise",
+      "role": "Labour market researcher",
+      "title": "The traditional career promise",
+      "summary": "The accounts question the expectation that accumulated expertise reliably protects employment.",
+      "paragraphs": [
+        {
+          "text": "Several respondents describe long technology careers followed by dismissal or anticipated redundancy. For these individuals, career investment has not guaranteed continuity of employment. This is a challenge to perceived security, not evidence that the traditional career model has universally collapsed.",
+          "evidence_ids": [
+            "E01",
+            "E04",
+            "E06",
+            "E09",
+            "E13",
+            "E16"
+          ]
+        },
+        {
+          "text": "The difficulties are not confined to established workers: a graduate also reports trouble finding a first job. Together these narratives suggest investigating barriers at both entry and later career stages.",
+          "evidence_ids": [
+            "E17",
+            "E01"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Compare job search duration and reported outcomes across experience levels using a systematic sample.",
+          "evidence_ids": [
+            "E01",
+            "E12",
+            "E17"
+          ]
+        }
+      ],
+      "caveat": "No historical labour-market series or representative sample was analysed.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "experience",
+      "role": "Human capital economist",
+      "title": "The perceived value of experience",
+      "summary": "Accumulated experience and economic security are distinct concepts.",
+      "paragraphs": [
+        {
+          "text": "Long-serving workers describe redundancy, vocational training or departure from IT. Experience has not been sufficient protection in these cases. Their narratives cannot determine whether seniority itself increases risk or whether sector, role and organisational changes are responsible.",
+          "evidence_ids": [
+            "E01",
+            "E04",
+            "E14"
+          ]
+        },
+        {
+          "text": "A contrasting account of reemployment indicates that existing skills can still be useful, while a former production worker describes gaining new technical skills. The relationship between expertise and future employment is heterogeneous.",
+          "evidence_ids": [
+            "E12",
+            "E15"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Code tenure, domain, seniority and subsequent outcome separately rather than assume experience has become a liability.",
+          "evidence_ids": [
+            "E01",
+            "E12",
+            "E14",
+            "E15"
+          ]
+        }
+      ],
+      "caveat": "The sample contains no comparable employed-worker control group.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "structural_forces",
+      "role": "Technology and economics analyst",
+      "title": "AI and structural forces",
+      "summary": "Distinguish attributed reasons for dismissal from anticipated automation.",
+      "paragraphs": [
+        {
+          "text": "Some workers explicitly associate their job loss with AI, while others describe restructuring or budget reductions. The German respondent's fear of another redundancy is a prediction about future risk, not verification of the cause of the current dismissal.",
+          "evidence_ids": [
+            "E01",
+            "E02",
+            "E03",
+            "E09",
+            "E11"
+          ]
+        },
+        {
+          "text": "The manufacturing-to-IT account explicitly describes a different cause. Outsourcing, age discrimination and overhiring may be plausible external hypotheses, but the supplied accounts do not establish their effects.",
+          "evidence_ids": [
+            "S08"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Create separate coding fields for employer-stated cause, commenter attribution, future concern and independently corroborated evidence.",
+          "evidence_ids": [
+            "E01",
+            "E02",
+            "E11",
+            "S08"
+          ]
+        }
+      ],
+      "caveat": "No causal attribution is independently verified.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "psychology",
+      "role": "Qualitative wellbeing researcher",
+      "title": "The human experience of displacement",
+      "summary": "Uncertainty, relief and identity reassessment can coexist.",
+      "paragraphs": [
+        {
+          "text": "The accounts describe financial worry alongside the value of family time and escape from stressful work. This tension is more informative than treating reactions as exclusively negative or positive.",
+          "evidence_ids": [
+            "E03",
+            "E07",
+            "E08",
+            "E09"
+          ]
+        },
+        {
+          "text": "Some respondents explore new projects or question career identity, while another reports finding employment. These are different pathways and cannot establish a universal sequence of psychological stages.",
+          "evidence_ids": [
+            "E11",
+            "E12",
+            "E13",
+            "S06"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Use open-ended interviews to understand transitions and changes in stated wellbeing over time.",
+          "evidence_ids": [
+            "E07",
+            "E08",
+            "E12",
+            "E13"
+          ]
+        }
+      ],
+      "caveat": "This is interpretation of expressed experiences, not diagnosis.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "life_stage",
+      "role": "Life-course researcher",
+      "title": "Life stage and financial obligations",
+      "summary": "Household commitments shape the choices respondents say they can make.",
+      "paragraphs": [
+        {
+          "text": "Caregiving, mortgages and family expenses appear in several accounts, including an employed worker reporting financial strain. Time and income constraints may narrow available options even when people want to change careers.",
+          "evidence_ids": [
+            "E03",
+            "E08",
+            "E09",
+            "E16",
+            "E18"
+          ]
+        },
+        {
+          "text": "A worker considering retirement and another pursuing vocational education describe distinct alternatives. The supplied excerpt does not support age-specific unemployment rates or claims of age discrimination.",
+          "evidence_ids": [
+            "E05",
+            "E14"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Record only explicitly disclosed age, financial runway and family obligations; compare stated intentions with later outcomes.",
+          "evidence_ids": [
+            "E05",
+            "E14",
+            "E16"
+          ]
+        }
+      ],
+      "caveat": "Age and financial details are incomplete and self-reported.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "corporate_trust",
+      "role": "Organisational sociologist",
+      "title": "Corporate loyalty and trust",
+      "summary": "Several comments frame independent work as a response to perceived employer asymmetry.",
+      "paragraphs": [
+        {
+          "text": "Advice against loyalty to a single company and encouragement to build independent projects express scepticism about corporate security. A long-serving worker's abrupt dismissal illustrates why some respondents question the value of loyalty.",
+          "evidence_ids": [
+            "S01",
+            "S02",
+            "E04"
+          ]
+        },
+        {
+          "text": "The sample does not establish that all employers are indifferent to staff; it records attitudes expressed by a subset of viewers.",
+          "evidence_ids": [
+            "S01",
+            "S02"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Compare attitudes toward employers with firsthand dismissal experiences and contrasting accounts of supportive organisations.",
+          "evidence_ids": [
+            "S01",
+            "S02",
+            "E04"
+          ]
+        }
+      ],
+      "caveat": "Attitudes are not verified descriptions of all corporate practices.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "alternatives",
+      "role": "Career transition researcher",
+      "title": "The search for alternatives",
+      "summary": "Career plans range from returning to employment to building businesses, learning trades and pursuing creative work.",
+      "paragraphs": [
+        {
+          "text": "A cleaning business, vocational training, agriculture and animation appear as alternative paths. Some are actions already undertaken; others remain aspirations.",
+          "evidence_ids": [
+            "E02",
+            "E10",
+            "E11",
+            "E14"
+          ]
+        },
+        {
+          "text": "The accounts also include moving into technology and finding a new job, so leaving the sector is not the only direction. Severance or household obligations may affect which options are feasible.",
+          "evidence_ids": [
+            "E12",
+            "E14",
+            "E15",
+            "E16"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Create a transition-pathway comparison and validate training requirements, income needs, customer demand and reported outcomes.",
+          "evidence_ids": [
+            "E02",
+            "E10",
+            "E14",
+            "E15"
+          ]
+        }
+      ],
+      "caveat": "No comparative profitability or success rates are available.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "international",
+      "role": "Comparative social researcher",
+      "title": "The international dimension",
+      "summary": "Commenters explicitly mention multiple locations and recognise common experiences.",
+      "paragraphs": [
+        {
+          "text": "The supplied excerpt contains references to European, Asian, African, Oceanian and North American locations. Shared concerns are visible across some location disclosures, but the sample cannot estimate geographic prevalence.",
+          "evidence_ids": [
+            "S03",
+            "E01",
+            "E06"
+          ]
+        },
+        {
+          "text": "Local labour laws, welfare systems and job markets could change the consequences of redundancy; these contextual differences require independent research.",
+          "evidence_ids": [
+            "S03"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Code explicit location mentions and compare accounts only where sample sizes and contextual evidence justify comparison.",
+          "evidence_ids": [
+            "S03"
+          ]
+        }
+      ],
+      "caveat": "Location mentions do not verify nationality or current residence; no country comparisons of rates are justified.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "audience",
+      "role": "Media and communication researcher",
+      "title": "Why the creator resonates",
+      "summary": "Audience responses suggest relatability and storytelling are important to some viewers.",
+      "paragraphs": [
+        {
+          "text": "Comments praise the creator's presentation, English, calm tone and authentic portrayal of family and culture. Some explicitly encourage continued video production.",
+          "evidence_ids": [
+            "S04",
+            "S05"
+          ]
+        },
+        {
+          "text": "This suggests possible value in educational storytelling and cultural content. It does not show that the creator has a sustainable audience business or that all viewers share these preferences.",
+          "evidence_ids": [
+            "S04",
+            "S05"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Test a small set of educational content formats and measure repeat engagement and independently validated audience needs.",
+          "evidence_ids": [
+            "S04",
+            "S05"
+          ]
+        }
+      ],
+      "caveat": "Only comments were inspected; the creator's actual video production and analytics were not independently reviewed.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "ownership",
+      "role": "Entrepreneurship researcher",
+      "title": "From human capital to ownership",
+      "summary": "Independent projects are presented as one potential source of autonomy.",
+      "paragraphs": [
+        {
+          "text": "Some commenters advocate building their own projects or businesses rather than relying solely on employment. Others report actual experiments with creative work or business formation.",
+          "evidence_ids": [
+            "S01",
+            "S07",
+            "E02",
+            "E11"
+          ]
+        },
+        {
+          "text": "Income diversification remains a hypothesis, not a guarantee of security. Household costs and the possibility of finding another job complicate a single entrepreneurship narrative.",
+          "evidence_ids": [
+            "E12",
+            "E16",
+            "E18"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Investigate low-cost experiments, financial runway and validated demand before committing to a new business.",
+          "evidence_ids": [
+            "E02",
+            "E11",
+            "E16",
+            "E18"
+          ]
+        }
+      ],
+      "caveat": "No investment recommendation or financial outcome prediction is supported.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "limitations",
+      "role": "Research methods reviewer",
+      "title": "Evidence and methodological limitations",
+      "summary": "The data are a selected excerpt of public self-reports, not a labour-market sample.",
+      "paragraphs": [
+        {
+          "text": "The supplied material contains both job-loss narratives and counterexamples, including reemployment and movement into IT. This makes one-directional conclusions inappropriate.",
+          "evidence_ids": [
+            "E12",
+            "E15",
+            "S08"
+          ]
+        },
+        {
+          "text": "The original selected accounts and supplemental observations were purposively chosen. No complete comment collection, longitudinal follow-up or independent verification was conducted.",
+          "evidence_ids": [
+            "E01",
+            "S03"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Collect accessible comments and replies under applicable permissions, use independently coded samples, preserve dissent and document uncertainty.",
+          "evidence_ids": [
+            "E12",
+            "E15",
+            "S08"
+          ]
+        }
+      ],
+      "caveat": "No frequency estimates, causal effects or population trends can be inferred.",
+      "status": "manual_example",
+      "model": null
+    },
+    {
+      "agent_id": "meaning",
+      "role": "Social philosophy researcher",
+      "title": "The changing meaning of work",
+      "summary": "Some viewers describe family, autonomy and personal meaning as priorities alongside income.",
+      "paragraphs": [
+        {
+          "text": "Family time, exhaustion with corporate work and questions about future career paths recur in several accounts. These respondents appear to reconsider the role of work in their lives.",
+          "evidence_ids": [
+            "E05",
+            "E07",
+            "E08",
+            "E13",
+            "S06"
+          ]
+        },
+        {
+          "text": "Financial obligations remain consequential. A meaningful life and the need for stable income are not mutually exclusive; the evidence suggests tension rather than a universal philosophical transformation.",
+          "evidence_ids": [
+            "E09",
+            "E16",
+            "E18"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "text": "Study how people balance financial stability, autonomy and family priorities when evaluating alternative employment arrangements.",
+          "evidence_ids": [
+            "E05",
+            "E08",
+            "E09",
+            "E18"
+          ]
+        }
+      ],
+      "caveat": "The philosophical interpretation is exploratory and limited to expressed values.",
+      "status": "manual_example",
+      "model": null
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E01",
+      "group": "Career insecurity",
+      "text": "An experienced automotive software worker anticipates redundancy and fears another technology role could merely postpone future displacement.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E02",
+      "group": "Career transition",
+      "text": "A worker attributes a departmental layoff to AI and reports starting a cleaning business.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E03",
+      "group": "Career insecurity",
+      "text": "A former contractor reports an AI-related termination during a family caregiving period and continued difficulty recovering.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E04",
+      "group": "Career transition",
+      "text": "A long-serving IT employee describes abrupt dismissal and intends to work outside IT.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E05",
+      "group": "Life priorities",
+      "text": "An older displaced employee is considering leaving paid work to pursue personal interests, but is concerned about funding expenses.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E06",
+      "group": "Career insecurity",
+      "text": "A developer who enjoyed planning and optimisation work describes unemployment and uncertainty about what to do next.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E07",
+      "group": "Life priorities",
+      "text": "A commenter expecting a future layoff wants time with family and a break from stressful corporate work.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E08",
+      "group": "Life priorities",
+      "text": "A displaced parent describes serious financial uncertainty alongside the value of time with a young child.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E09",
+      "group": "Career insecurity",
+      "text": "A parent describes restructuring and AI-related job loss, family time and pressure to resume earning.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E10",
+      "group": "Career transition",
+      "text": "A long-serving technology worker expresses interest in leaving the profession for agriculture.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E11",
+      "group": "Career transition",
+      "text": "A former developer attributes dismissal to budget cuts and experiments with animated creative content.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E12",
+      "group": "Reemployment",
+      "text": "A commenter reports finding another job after several months of unemployment while also developing independent projects.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E13",
+      "group": "Career insecurity",
+      "text": "An early-to-mid-career technology worker describes dismissal and questions whether to continue the same career path.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E14",
+      "group": "Career transition",
+      "text": "A displaced long-serving employee uses severance to pursue vocational education.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E15",
+      "group": "Career transition",
+      "text": "A former production worker describes moving into IT and higher education after job loss and a period of financial strain.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E16",
+      "group": "Career insecurity",
+      "text": "A recently displaced IT worker with mortgage obligations is uncertain whether the next role will be in technology.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E17",
+      "group": "Career insecurity",
+      "text": "An AI graduate describes difficulty obtaining a first job.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "E18",
+      "group": "Ongoing financial pressure",
+      "text": "An employed IT worker describes distance from family, financial strain and side projects intended to improve prospects.",
+      "kind": "paraphrase",
+      "reason": "original selected account",
+      "score": 0
+    },
+    {
+      "id": "S01",
+      "group": "Corporate loyalty",
+      "text": "A commenter with two decades in IT advises workers to build something of their own and contrasts corporate profit priorities with employee interests.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S02",
+      "group": "Corporate loyalty",
+      "text": "Another commenter recalls advice from older people not to become too comfortable or loyal to a single employer.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S03",
+      "group": "International responses",
+      "text": "Commenters explicitly identify Germany, the United Kingdom, Sweden, France, India, Greece, New Zealand, South Africa, Malaysia and the United States as places from which they are writing or living. These are locations mentioned, not verified nationalities.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S04",
+      "group": "Audience response",
+      "text": "Several viewers praise the creator's calm storytelling, English presentation and authentic footage; others express interest in ordinary Chinese family life and cultural history.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S05",
+      "group": "Audience response",
+      "text": "A viewer encourages the creator to continue as a YouTuber, while another suggests combining interests in history and AI with travel-related opportunities.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S06",
+      "group": "Life priorities",
+      "text": "A commenter with many years in technology says professional identity should not determine personal worth and emphasises experience, judgment and family.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S07",
+      "group": "Ownership",
+      "text": "One commenter advises entrepreneurship, while another reports working on digital creative projects outside an existing job.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    },
+    {
+      "id": "S08",
+      "group": "Counterviews",
+      "text": "A commenter describes a move from manufacturing into IT after losing a prior job, attributing that dismissal to the previous company's poor financial condition rather than AI.",
+      "kind": "paraphrase",
+      "reason": "supplemental observation from supplied excerpt",
+      "score": 0
+    }
+  ],
+  "editor": {
+    "title": "Overall assessment",
+    "status": "manual_example",
+    "model": null,
+    "summary": "The most useful research direction is the tension between economic security, career adaptation and autonomy.",
+    "paragraphs": [
+      {
+        "text": "The selected accounts suggest professional insecurity and career reinvention coexist with financial and family constraints. Some attribute job loss to AI, others describe alternative causes, and some find new employment. These are competing trajectories, not evidence of a universal collapse of technology work.",
+        "evidence_ids": [
+          "E01",
+          "E02",
+          "E09",
+          "E11",
+          "E12",
+          "E15",
+          "E16"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "text": "Prioritise research into financially feasible transitions, validate outcomes with follow-up interviews and independent labour-market evidence, and test any proposed support tool with a small voluntary pilot.",
+        "evidence_ids": [
+          "E02",
+          "E12",
+          "E14",
+          "E16",
+          "E18"
+        ]
+      }
+    ],
+    "caveat": "No population-level or causal conclusions are justified."
+  },
+  "limitations": [
+    "No complete corpus or replies retrieved; unknown selection mechanism.",
+    "One primary theme per selected account; overlapping experiences are simplified.",
+    "Evidence is paraphrased from self-reports, not independently verified; no handles or verbatim personal narratives are published.",
+    "No inference about all commenters, workers, causal AI effects or temporal trends is supported.",
+    "OllaBridge pairing and inference could not be completed in the authoring environment; no model-generated findings are claimed.",
+    "Supplemental observations are qualitative paraphrases, not eight additional independently counted participants.",
+    "This example is hand-authored; specialist names indicate perspectives, not real researchers or successful AI calls."
+  ]
+}
