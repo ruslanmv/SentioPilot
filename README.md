@@ -2,72 +2,104 @@
 
 **From human voices to scientific insights.**
 
-SentioPilot is an open-source, single-video computational social research toolkit. It collects accessible YouTube comments and replies, imports independent research datasets, identifies themes and firsthand accounts, ranks evidence, and exports auditable reports. AI coding is optional; the default baseline is deterministic and offline.
+An open-source research workbench for turning the comments and replies of a single YouTube video into conversation clusters, significant testimonies, similar comments, evidence-linked AI findings and actionable research reports.
 
-## Quick start
+AI provider: [OllaBridge Cloud](https://ollabridge.com/). The dashboard runs locally. No credentials or real comment datasets are bundled.
 
-Requires Python 3.11+.
+## Quick start — offline demo
+
+Python 3.11+.
 
 ```bash
 git clone https://github.com/ruslanmv/SentioPilot.git
 cd SentioPilot
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -e '.[dashboard]'
-sentiopilot analyze --input examples/synthetic.jsonl --output results/demo --profile employment
-sentiopilot dashboard --results results/demo
+sentiopilot research --input examples/research_demo.jsonl --output results/demo
+sentiopilot workbench --results results/demo
 ```
 
-For a CLI-only installation use `pip install -e .`.
+The example is synthetic and is not evidence about a real video. Open the local Streamlit address printed by the command.
 
-## Research a video
+## First research case: AI and professional displacement
 
-Enable YouTube Data API v3 in Google Cloud, create a restricted API key, then set the environment variable YOUTUBE_API_KEY. Never commit credentials.
+Default video: https://m.youtube.com/watch?v=481aTyNjJwM
+
+Enable YouTube Data API v3 and obtain a restricted key. Review the [YouTube Developer Policies](https://developers.google.com/youtube/terms/developer-policies) and [derived metrics policy](https://developers.google.com/youtube/terms/derived-metrics-policy). Obtain any required approval for analytics and external model processing before proceeding. The flag is an operator attestation, not an approval.
 
 ```bash
 export YOUTUBE_API_KEY="your-key"
-sentiopilot collect https://m.youtube.com/watch?v=481aTyNjJwM --output results/video
+export OLLABRIDGE_MODEL="qwen2.5:1.5b"
+sentiopilot research --output results/first-video --youtube-policy-reviewed --ai --allow-model-processing
+sentiopilot workbench --results results/first-video
 ```
 
-Collection follows all accessible pages and replies by default. Use --max-comments 100 to limit total records or --no-replies to omit replies. Collection writes a manifest with counts and any partial-coverage warnings. Comments may be removed, disabled or inaccessible. No author names or channel IDs are collected. A comment ID is retained locally for deduplication and traceability.
+The command defaults to the first video; pass --url for another. All accessible comments and replies are collected unless --max-comments is set. API quotas, deletion and inaccessible replies can limit coverage. If a collection already exists, analyze with --input results/first-video/comments.jsonl instead. No live corpus is bundled.
 
-**Important:** Before analysing YouTube API data, review the [Developer Policies](https://developers.google.com/youtube/terms/developer-policies) and [additional derived-metrics policy](https://developers.google.com/youtube/terms/derived-metrics-policy). If your use requires approval for derived metrics, obtain it first. The CLI requires explicit --youtube-policy-reviewed for analysis of API-collected data. Delete or refresh stored API data within the applicable retention period (normally 30 days). Do not publish raw datasets. See docs/privacy.md.
+## Architecture
 
-```bash
-sentiopilot analyze --input results/video/comments.jsonl --output results/video --profile employment --youtube-policy-reviewed
+```mermaid
+flowchart TD
+ A[Video URL or JSONL] --> B[Collector and provenance]
+ B --> C[Local codebook and ranking]
+ C --> D[Vectorization and clustering]
+ D --> E[Evidence selection and similar comments]
+ E --> F[OllaBridge Cloud insights]
+ E --> G[Offline descriptive report]
+ F --> H[Research dashboard and report]
+ G --> H
 ```
 
-## Optional AI coding
+### Similarity engines
 
-Use an OpenAI-compatible chat-completions endpoint with a model that supports JSON output. By default the AI mode is off. Only send text to a model if you have the appropriate rights and privacy safeguards; prefer a local endpoint.
+- **lexical** (default): local normalized TF-IDF + K-means, fast and reproducible; not a semantic embedding model.
+- **semantic**: install `pip install -e '.[dashboard,semantic]'` and pass --backend semantic for multilingual sentence-transformer embeddings. First run downloads the public model.
+- **cloud**: set OLLABRIDGE_EMBEDDING_MODEL and pass --backend cloud --allow-model-processing to use the documented gateway embedding endpoint.
 
-```bash
-export SENTIO_MODEL="your-model"
-export SENTIO_BASE_URL="http://localhost:11434/v1"
-sentiopilot analyze --input examples/synthetic.jsonl --output results/ai --profile employment --ai --allow-model-processing
-```
+Use --clusters N to override automatic cluster selection. Every cluster retains representative, high-significance, low-engagement firsthand and peripheral evidence when available. Neighbor IDs use cosine similarity in original vectors, not dashboard projection coordinates.
 
-For remote endpoints set SENTIO_API_KEY. AI coding uses exact source spans, rejects unsupported excerpts, and labels claims as self-reported. A valid excerpt does not itself prove a label is correct. The baseline uses English keyword heuristics, not semantic inference. Other languages require appropriate models and validation.
+### OllaBridge Cloud
+
+Default base: https://ruslanmv-ollabridge.hf.space/ollama/v1
+
+Set OLLABRIDGE_BASE_URL, OLLABRIDGE_MODEL and optional OLLABRIDGE_API_KEY. The documented default model is qwen2.5:1.5b; a stronger paired relay model is recommended. The --ai flag generates one structured insight per cluster with evidence IDs. It requires --allow-model-processing. If a model is unavailable or returns invalid evidence, the report visibly falls back to descriptive analysis. No external processing happens in the default lexical offline run.
+
+Read [provider configuration](docs/ollabridge.md) and [workflow methodology](docs/research-workflow.md).
+
+## Dashboard
+
+- Overview: corpus size, cluster shares and narrative directions.
+- Cluster atlas: interactive similarity projection and thematic terms.
+- Evidence explorer: ranked excerpts, selection reasons, neighbors and source lookup.
+- Research report: findings, next actions, caveats, provenance and Markdown export.
+
+The workbench can start a new video collection or import JSONL directly. Keep it bound to localhost; it is not a multi-user authenticated service.
 
 ## Outputs
 
-- comments.jsonl: local source dataset (collector only)
-- collection.json: source and coverage manifest
-- coded.jsonl: evidence spans, topics, firsthand flag, research score and method
-- ranked.csv: ranked evidence without raw text
-- summary.json: counts, denominators, warnings and method
-- report.md: aggregate findings and limitations
+| File | Purpose |
+|---|---|
+| comments.jsonl | Local source corpus |
+| collection.json | Collection scope and warnings |
+| coded.jsonl | Baseline evidence and score |
+| ranked.csv | Research-ranked IDs |
+| summary.json | Baseline aggregate counts |
+| research.json | Private clusters, evidence, neighbors and AI insights |
+| research_report.md | Evidence-linked research report |
+| report.md | Baseline report |
 
-Run `sentiopilot purge --directory results/video` to remove generated research data (requires --yes). Review generated outputs before sharing.
+The legacy collect/analyze/dashboard commands remain available. Run `sentiopilot purge --directory results/first-video --yes` to remove generated data. Keep API data and evidence private, refresh or delete within applicable retention deadlines, and review/redact reports before publishing.
 
 ## Development
 
 ```bash
+pip install -e '.[dashboard]'
 python -m unittest discover -s tests -v
 ```
 
-See [methodology](docs/methodology.md), [privacy](docs/privacy.md), and [case study](case_studies/ai_tech_layoffs/README.md).
+See [scientific methodology](docs/methodology.md), [privacy](docs/privacy.md), [OllaBridge integration](docs/ollabridge.md), and [first case study](case_studies/ai_tech_layoffs/README.md).
 
-Version 0.1.0 is a functional research MVP, not a validated scientific measurement instrument. Topic modelling with embeddings, multilingual benchmarking, annotation agreement and statistical hypothesis testing are future work. No inference about an entire population should be made from one comment section.
+Version 0.2.0 is an exploratory research implementation. Automated offline tests do not establish scientific validity or confirm live provider availability. The sample is self-selected; commentary and AI-generated insights are not verified claims or representative population estimates.
 
-MIT license for code only; source comments remain subject to their own rights and platform terms.
+MIT license for source code only. Third-party comments and model weights remain subject to their own terms.

@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e .
+      - run: python -m pip install -e '.[dashboard]'
       - run: python -m unittest discover -s tests -v
       - run: sentiopilot analyze --input examples/synthetic.jsonl --output results/demo --profile employment
+      - run: sentiopilot research --input examples/research_demo.jsonl --output results/research-demo
+      - run: python -m compileall -q src
       - run: python -m pip wheel --no-deps . -w dist

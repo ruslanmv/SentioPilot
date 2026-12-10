@@ -27,6 +27,20 @@ def main(argv=None):
     a.add_argument("--ai", action="store_true")
     a.add_argument("--allow-model-processing", action="store_true")
     a.add_argument("--youtube-policy-reviewed", action="store_true")
+    r = sub.add_parser("research", help="Collect or import, cluster, rank evidence and generate insights")
+    r.add_argument("--url")
+    r.add_argument("--input")
+    r.add_argument("--output", required=True)
+    r.add_argument("--profile", choices=["general", "employment"], default="employment")
+    r.add_argument("--question", default=None)
+    r.add_argument("--backend", choices=["lexical", "semantic", "cloud"], default="lexical")
+    r.add_argument("--clusters", type=int)
+    r.add_argument("--max-comments", type=int)
+    r.add_argument("--ai", action="store_true", help="Generate insights through OllaBridge Cloud")
+    r.add_argument("--allow-model-processing", action="store_true")
+    r.add_argument("--youtube-policy-reviewed", action="store_true")
+    w = sub.add_parser("workbench", help="Open the single-video research dashboard")
+    w.add_argument("--results", default="results/first-video")
     d = sub.add_parser("dashboard")
     d.add_argument("--results", required=True)
     p = sub.add_parser("purge")
@@ -46,6 +60,32 @@ def main(argv=None):
                              args.youtube_policy_reviewed)
             print(json.dumps({"total_comments": result["total_comments"], "topics": result["topic_counts"],
                               "model_failures": result["model_failures"], "output": args.output}, indent=2))
+        if args.command == "research":
+            from .research import research, FIRST_VIDEO, FIRST_QUESTION
+            if (args.ai or args.backend == "cloud") and not args.allow_model_processing:
+                raise ValueError("Cloud processing requires --allow-model-processing")
+            if args.input and args.url:
+                raise ValueError("Choose --input or --url, not both")
+            if args.input:
+                source = Path(args.input)
+            else:
+                if not args.youtube_policy_reviewed:
+                    raise ValueError("Review YouTube policies and applicable approvals, then pass --youtube-policy-reviewed")
+                manifest = collect(YouTubeClient(os.environ.get("YOUTUBE_API_KEY")), args.url or FIRST_VIDEO,
+                                   args.output, args.max_comments)
+                if not manifest["records"]:
+                    raise ValueError("No comments collected; inspect collection.json")
+                source = Path(args.output) / "comments.jsonl"
+            result = research(source, args.output, args.profile, args.question or FIRST_QUESTION,
+                              args.backend, args.clusters, use_ai=args.ai,
+                              policy_reviewed=args.youtube_policy_reviewed,
+                              allow_model_processing=args.allow_model_processing)
+            print(json.dumps({"comments":result["total"], "clusters":len(result["clusters"]),
+                              "ai_failures":result["ai_failures"],"output":args.output}, indent=2))
+        if args.command == "workbench":
+            return subprocess.call([sys.executable, "-m", "streamlit", "run",
+                                    str(Path(__file__).with_name("workbench.py")), "--server.address", "127.0.0.1",
+                                    "--", args.results])
         if args.command == "dashboard":
             return subprocess.call([sys.executable, "-m", "streamlit", "run",
                                     str(Path(__file__).with_name("dashboard.py")), "--server.address", "127.0.0.1",
@@ -53,11 +93,11 @@ def main(argv=None):
         if args.command == "purge":
             if not args.yes:
                 raise ValueError("Pass --yes to remove generated research files")
-            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md"):
+            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md", "research.json", "research_report.md", "imported.jsonl"):
                 (Path(args.directory) / name).unlink(missing_ok=True)
             print("Generated research files removed.")
         return 0
-    except (ValueError, OSError, RuntimeError) as exc:
+    except (ValueError, OSError, RuntimeError, ImportError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

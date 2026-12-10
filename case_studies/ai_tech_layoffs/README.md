@@ -1,11 +1,21 @@
-# Case study 001: AI and professional displacement
+# Case study 001 | AI and professional displacement
 
-Video: https://www.youtube.com/watch?v=481aTyNjJwM
+Source: https://m.youtube.com/watch?v=481aTyNjJwM
 
-Research question: How do commenters describe layoffs, career insecurity and responses to technological change?
+Question: How do people describe job displacement, AI-related uncertainty and possible responses?
 
-Use the employment profile to code the accessible comment corpus after reviewing platform policies. Examine candidate firsthand reports, low-engagement evidence and counterexamples. Distinguish reported causes from perceived future risks, and verify any real-world claims independently.
+This is the default video in the research CLI and dashboard. First obtain a YouTube API key and any required approval for analytics and external model processing.
 
-No dataset has been collected or analysed for this case study in the repository. The example fixture is wholly synthetic. Do not treat demo counts as video findings.
+```bash
+pip install -e '.[dashboard]'
+export YOUTUBE_API_KEY="your-key"
+export OLLABRIDGE_MODEL="qwen2.5:1.5b"
+sentiopilot research --output results/first-video --youtube-policy-reviewed --ai --allow-model-processing
+sentiopilot workbench --results results/first-video
+```
 
-Planned human coding dimensions: reported job loss, perceived AI disruption, explicitly disclosed career experience, financial pressure, career intentions and family considerations. Do not infer missing demographic characteristics. Compare independent human annotations before making substantive research claims.
+For multilingual semantic clusters install the semantic extra and add --backend semantic. To inspect without transmitting text to OllaBridge, omit --ai and choose lexical or semantic.
+
+The video was specified by the project owner. No complete live comment corpus is bundled or claimed to have been retrieved. The demo is fictional, not evidence about the video. The report is generated only when a permitted collection or import is analyzed.
+
+Focus on lived experience, job insecurity, reported AI involvement, financial obligations, family and potential responses. Do not assume AI caused a dismissal merely because it was mentioned.
