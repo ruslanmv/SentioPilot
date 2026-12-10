@@ -1,0 +1,185 @@
+"""Local-only HTTP API for the React research studio."""
+import json
+import os
+import re
+import threading
+import uuid
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from .studio_runner import run_studio
+from .cloud import OllaBridge, DEFAULT_BASE
+from .pairing import pair, save_token, load_token
+from .youtube import video_id
+
+class RunInput(BaseModel):
+    url: str = Field(default="", max_length=2048)
+    demo: bool = False
+    youtube_key: str = Field(default="", max_length=500)
+    use_ai: bool = True
+    policy_reviewed: bool = False
+    allow_model_processing: bool = False
+    model: str = Field(default="qwen2.5:1.5b", max_length=200)
+    profile: str = "auto"
+    backend: str = "lexical"
+    max_comments: int | None = Field(default=None, ge=1)
+
+class PairInput(BaseModel):
+    code: str = Field(max_length=32)
+
+def create_app(root=None, static=None, runner=run_studio):
+    root=Path(root or os.environ.get("SENTIO_RESULTS","results/web")).resolve()
+    root.mkdir(parents=True,exist_ok=True)
+    static=Path(static or os.environ.get("SENTIO_WEB_DIST","web/dist")).resolve()
+    app=FastAPI(title="SentioPilot local API",docs_url=None,redoc_url=None,openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
+    lock=threading.Lock()
+    jobs={}
+    @app.middleware("http")
+    async def protect(request:Request, call_next):
+        if request.url.path.startswith("/api/"):
+            if request.headers.get("sec-fetch-site")=="cross-site":
+                from fastapi.responses import JSONResponse
+                return JSONResponse({"detail":"Cross-site requests denied"},status_code=403)
+            if request.method not in ("GET","HEAD") and request.headers.get("x-sentiopilot")!="local":
+                from fastapi.responses import JSONResponse
+                return JSONResponse({"detail":"Local client header required"},status_code=403)
+        response=await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"]="no-store"
+        response.headers["X-Content-Type-Options"]="nosniff"
+        return response
+
+    def folder(run_id):
+        if not re.fullmatch(r"[a-f0-9]{32}",run_id):
+            raise HTTPException(404,"Unknown run")
+        p=root/run_id
+        if p.is_symlink():
+            raise HTTPException(404,"Unknown run")
+        return p
+
+    def read_report(run_id):
+        p=folder(run_id)
+        try:
+            meta=json.loads((p/"studio.json").read_text())
+            research=json.loads((p/"research.json").read_text())
+            coverage=research.get("coverage") or {}
+            if coverage.get("source")=="youtube_api":
+                stamp=coverage.get("collected_at")
+                if not stamp or datetime.now(timezone.utc)-datetime.fromisoformat(stamp)>=timedelta(days=30):
+                    raise HTTPException(410,"Stored API data has expired. Refresh or delete this run.")
+            extended=json.loads((p/"extended_report.json").read_text())
+            return {"meta":meta,"research":research,"extended":extended}
+        except (OSError,ValueError,TypeError):
+            raise HTTPException(404,"Report not available") from None
+
+    @app.get("/api/settings")
+    def settings():
+        return {"youtube_configured":bool(os.getenv("YOUTUBE_API_KEY")),
+                "cloud_configured":bool(os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE)),
+                "model":os.getenv("OLLABRIDGE_MODEL","qwen2.5:1.5b"),"server":DEFAULT_BASE}
+
+    @app.post("/api/pair")
+    def connect(body:PairInput):
+        try:
+            base,token=pair(body.code,DEFAULT_BASE)
+            save_token(base,token)
+            return {"paired":True}
+        except (RuntimeError,ValueError,OSError) as exc:
+            raise HTTPException(400,str(exc)) from None
+
+    @app.get("/api/models")
+    def models():
+        try:
+            return {"models":[m["id"] for m in OllaBridge(base=DEFAULT_BASE).models().get("data",[])]}
+        except (RuntimeError,ValueError,KeyError):
+            raise HTTPException(502,"Could not discover authorized OllaBridge models") from None
+
+    @app.post("/api/runs",status_code=202)
+    def start(body:RunInput):
+        if body.profile not in ("auto","employment","general") or body.backend not in ("lexical","semantic","cloud"):
+            raise HTTPException(400,"Invalid research settings")
+        cloud=None
+        key=body.youtube_key or os.getenv("YOUTUBE_API_KEY","")
+        ai=body.use_ai and not body.demo
+        if not body.demo:
+            try: video_id(body.url.strip())
+            except ValueError as exc: raise HTTPException(400,str(exc)) from None
+            if not key: raise HTTPException(400,"Set a YouTube API key in Settings.")
+            if not body.policy_reviewed: raise HTTPException(400,"Confirm applicable YouTube data permissions in Settings.")
+            if body.backend=="cloud" and not ai: raise HTTPException(400,"Cloud embeddings require AI mode.")
+            if ai:
+                if not body.allow_model_processing: raise HTTPException(400,"Confirm permission for AI evidence processing.")
+                cloud=OllaBridge(base=DEFAULT_BASE,model=body.model)
+                if not cloud.key: raise HTTPException(400,"Pair OllaBridge in Settings first.")
+        with lock:
+            if any(j["status"]=="running" for j in jobs.values()):
+                raise HTTPException(409,"A research run is already active.")
+            rid=uuid.uuid4().hex
+            jobs[rid]={"status":"running","stage":"collect","detail":"Starting research","metrics":{}}
+        def emit(event):
+            with lock:
+                j=jobs[rid]
+                j.update(stage=event["stage"],detail=event["detail"])
+                j["metrics"].update({k:v for k,v in event.items() if k not in ("stage","detail")})
+        def worker():
+            try:
+                runner(folder(rid),url=body.url.strip(),youtube_key=key,demo=body.demo,profile=body.profile,
+                       backend=body.backend,cloud=cloud,use_ai=ai,allow_model_processing=body.allow_model_processing,
+                       policy_reviewed=body.policy_reviewed,max_comments=body.max_comments,progress=emit)
+                with lock: jobs[rid]["status"]="complete"
+            except Exception:
+                # Never expose credentials or traceback in the browser.
+                with lock:
+                    jobs[rid].update(status="error",detail="Research stopped. Check API quota, permissions, model availability and local dependencies.")
+        threading.Thread(target=worker,daemon=True).start()
+        return {"id":rid}
+
+    @app.get("/api/runs/{run_id}")
+    def status(run_id:str):
+        folder(run_id)
+        with lock:
+            if run_id in jobs:
+                return json.loads(json.dumps(jobs[run_id]))
+        if (folder(run_id)/"studio.json").is_file():
+            return {"status":"complete","stage":"report","detail":"Report saved","metrics":{}}
+        raise HTTPException(404,"Run not found")
+
+    @app.get("/api/runs/{run_id}/report")
+    def report(run_id:str):
+        return read_report(run_id)
+
+    @app.get("/api/runs/{run_id}/download")
+    def download(run_id:str,format:str="md"):
+        read_report(run_id)
+        if format not in ("md","json"): raise HTTPException(400,"Unsupported format")
+        name="extended_report."+format
+        return FileResponse(folder(run_id)/name,filename="sentiopilot-report."+format)
+
+    @app.get("/api/history")
+    def history():
+        result=[]
+        for p in sorted(root.iterdir(),key=lambda x:x.stat().st_mtime,reverse=True):
+            if not re.fullmatch(r"[a-f0-9]{32}",p.name) or p.is_symlink(): continue
+            try:
+                meta=json.loads((p/"studio.json").read_text())
+                result.append({"id":p.name,"demo":meta["demo"],"video_id":meta["video_id"]})
+            except (OSError,ValueError,KeyError): continue
+            if len(result)>=30: break
+        return result
+
+    @app.get("/{path:path}")
+    def frontend(path:str):
+        if path.startswith("api/"): raise HTTPException(404,"Unknown endpoint")
+        target=(static/path).resolve()
+        if target.is_relative_to(static) and target.is_file(): return FileResponse(target)
+        if (static/"index.html").is_file(): return FileResponse(static/"index.html")
+        raise HTTPException(404,"Build React with npm run build in web/, or start the Vite development server.")
+    return app
+
+def serve():
+    import uvicorn
+    uvicorn.run(create_app(),host="127.0.0.1",port=8765,access_log=False)

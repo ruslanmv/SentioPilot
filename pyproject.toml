@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sentiopilot"
-version = "0.3.0"
+version = "0.4.0"
 description = "AI-assisted computational social research for digital conversations"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,6 +12,7 @@ license = {text = "MIT"}
 dependencies = ["numpy>=1.26,<3", "scikit-learn>=1.5,<2"]
 
 [project.optional-dependencies]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
 dashboard = ["streamlit>=1.35,<2", "plotly>=5.20,<7", "pandas>=2.1,<4"]
 semantic = ["sentence-transformers>=3,<6"]
 

@@ -55,6 +55,7 @@ def main(argv=None):
     e.add_argument("--allow-model-processing", action="store_true")
     e.add_argument("--youtube-policy-reviewed", action="store_true")
     e.add_argument("--fresh", action="store_true")
+    sub.add_parser("web", help="Launch the React research studio API and built frontend")
     w = sub.add_parser("workbench", help="Open the single-video research dashboard")
     w.add_argument("--results", default="results/first-video")
     d = sub.add_parser("dashboard")
@@ -127,6 +128,10 @@ def main(argv=None):
                 progress=lambda agent,status: print(f"{agent}: {status}",file=sys.stderr))
             print(json.dumps({"chapters":len(result["chapters"]),"editor":result["editor"]["status"]},indent=2))
             return 0
+        if args.command == "web":
+            from .web_api import serve
+            serve()
+            return 0
         if args.command == "workbench":
             return subprocess.call([sys.executable, "-m", "streamlit", "run",
                                     str(Path(__file__).with_name("workbench.py")), "--server.address", "127.0.0.1",
@@ -138,7 +143,7 @@ def main(argv=None):
         if args.command == "purge":
             if not args.yes:
                 raise ValueError("Pass --yes to remove generated research files")
-            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md", "research.json", "research_report.md", "imported.jsonl", "extended_report.json", "extended_report.md"):
+            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md", "research.json", "research_report.md", "imported.jsonl", "extended_report.json", "extended_report.md", "studio.json"):
                 (Path(args.directory) / name).unlink(missing_ok=True)
             print("Generated research files removed.")
         return 0
