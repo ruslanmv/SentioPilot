@@ -13,12 +13,12 @@ git clone https://github.com/ruslanmv/SentioPilot.git
 cd SentioPilot
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -e .
+pip install -e '.[dashboard]'
 sentiopilot analyze --input examples/synthetic.jsonl --output results/demo --profile employment
 sentiopilot dashboard --results results/demo
 ```
 
-Install the dashboard first with `pip install -e '.[dashboard]'`.
+For a CLI-only installation use `pip install -e .`.
 
 ## Research a video
 
@@ -27,7 +27,6 @@ Enable YouTube Data API v3 in Google Cloud, create a restricted API key, then se
 ```bash
 export YOUTUBE_API_KEY="your-key"
 sentiopilot collect https://m.youtube.com/watch?v=481aTyNjJwM --output results/video
-sentiopilot analyze --input results/video/comments.jsonl --output results/video --profile employment
 ```
 
 Collection follows all accessible pages and replies by default. Use --max-comments 100 to limit total records or --no-replies to omit replies. Collection writes a manifest with counts and any partial-coverage warnings. Comments may be removed, disabled or inaccessible. No author names or channel IDs are collected. A comment ID is retained locally for deduplication and traceability.
