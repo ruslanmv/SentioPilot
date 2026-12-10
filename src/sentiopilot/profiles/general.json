@@ -1,0 +1,36 @@
+{
+  "name": "general",
+  "topics": {
+    "personal_experience": [
+      "my experience",
+      "i experienced",
+      "i worked",
+      "happened to me",
+      "i was"
+    ],
+    "support": [
+      "thank you",
+      "good luck",
+      "support",
+      "best wishes"
+    ],
+    "criticism": [
+      "disagree",
+      "problem",
+      "wrong",
+      "concern"
+    ],
+    "uncertainty": [
+      "uncertain",
+      "worried",
+      "fear",
+      "not sure"
+    ],
+    "suggestions": [
+      "should",
+      "recommend",
+      "advice",
+      "try"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: SentioPilot
+type: software
+authors:
+  - name: SentioPilot contributors
+version: 0.1.0
+repository-code: https://github.com/ruslanmv/SentioPilot
+license: MIT

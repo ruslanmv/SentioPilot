@@ -1,0 +1,62 @@
+{
+  "name": "employment",
+  "topics": {
+    "job_loss": [
+      "laid off",
+      "layoff",
+      "redundancy",
+      "lost my job",
+      "dismissed",
+      "fired",
+      "unemployed",
+      "terminated"
+    ],
+    "ai_disruption": [
+      "artificial intelligence",
+      "automation",
+      "ai",
+      "automated"
+    ],
+    "financial_pressure": [
+      "mortgage",
+      "debt",
+      "bills",
+      "savings",
+      "severance",
+      "financial",
+      "income"
+    ],
+    "career_transition": [
+      "retraining",
+      "new career",
+      "career change",
+      "business",
+      "farming",
+      "skilled trade",
+      "pivot"
+    ],
+    "family": [
+      "children",
+      "kids",
+      "family",
+      "pregnant",
+      "father",
+      "mother"
+    ],
+    "corporate_distrust": [
+      "loyalty",
+      "shareholders",
+      "corporate",
+      "restructuring",
+      "budget cuts"
+    ],
+    "wellbeing": [
+      "stress",
+      "anxiety",
+      "burnout",
+      "relief",
+      "mental health",
+      "panic"
+    ]
+  }
+}
