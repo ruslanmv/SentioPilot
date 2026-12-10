@@ -1,0 +1,189 @@
+{
+  "title": "AI, employment insecurity and the transformation of work",
+  "video": "https://m.youtube.com/watch?v=481aTyNjJwM",
+  "method": "Manual purposive coding of 18 selected accounts from the user-supplied excerpt; not live extraction, not computational clustering, not OllaBridge inference.",
+  "sample_size": 18,
+  "counts": [
+    {
+      "theme": "Career insecurity",
+      "count": 7
+    },
+    {
+      "theme": "Career transition",
+      "count": 6
+    },
+    {
+      "theme": "Life priorities",
+      "count": 3
+    },
+    {
+      "theme": "Reemployment",
+      "count": 1
+    },
+    {
+      "theme": "Ongoing financial pressure",
+      "count": 1
+    }
+  ],
+  "findings": [
+    {
+      "title": "Career insecurity extends beyond immediate redundancy",
+      "insight": "Some experienced workers fear repeated displacement; difficulty entering the market also appears in one graduate account. These accounts do not demonstrate that all technology careers are declining.",
+      "action": "Investigate job search duration, demand by specialisation, retraining options and actual job outcomes.",
+      "ids": [
+        "E01",
+        "E06",
+        "E09",
+        "E13",
+        "E16",
+        "E17"
+      ]
+    },
+    {
+      "title": "Career reinvention is attractive but economically constrained",
+      "insight": "Workers describe trade training, small businesses, farming and creative work. These are intentions or individual initiatives, not demonstrated general solutions.",
+      "action": "Pilot a career-transition resource comparing training cost, income runway and validated customer demand; track outcomes rather than enthusiasm.",
+      "ids": [
+        "E02",
+        "E04",
+        "E10",
+        "E11",
+        "E14",
+        "E15"
+      ]
+    },
+    {
+      "title": "Family time and financial obligations can pull in opposite directions",
+      "insight": "Relief from corporate pressure coexists with household expenses, caregiving and uncertainty.",
+      "action": "Investigate flexible work, transition support and practical budgeting resources for displaced workers.",
+      "ids": [
+        "E03",
+        "E05",
+        "E07",
+        "E08",
+        "E09",
+        "E18"
+      ]
+    },
+    {
+      "title": "AI is one reported cause, not a proven universal cause",
+      "insight": "Some accounts attribute job loss to AI; others mention budget cuts or restructuring, and some do not identify a cause. Future fears must be separated from reported reasons.",
+      "action": "Code reported cause, employer-stated cause, future concern and independent verification as separate variables.",
+      "ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E09",
+        "E11"
+      ]
+    },
+    {
+      "title": "Counterexamples matter",
+      "insight": "One account describes reemployment and another describes entering IT after displacement in manufacturing. These challenge a one-directional narrative of technology careers.",
+      "action": "Intentionally collect contrasting cases and compare outcomes over time.",
+      "ids": [
+        "E12",
+        "E15"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E01",
+      "theme": "Career insecurity",
+      "paraphrase": "An experienced automotive software worker anticipates redundancy and fears another technology role could merely postpone future displacement."
+    },
+    {
+      "id": "E02",
+      "theme": "Career transition",
+      "paraphrase": "A worker attributes a departmental layoff to AI and reports starting a cleaning business."
+    },
+    {
+      "id": "E03",
+      "theme": "Career insecurity",
+      "paraphrase": "A former contractor reports an AI-related termination during a family caregiving period and continued difficulty recovering."
+    },
+    {
+      "id": "E04",
+      "theme": "Career transition",
+      "paraphrase": "A long-serving IT employee describes abrupt dismissal and intends to work outside IT."
+    },
+    {
+      "id": "E05",
+      "theme": "Life priorities",
+      "paraphrase": "An older displaced employee is considering leaving paid work to pursue personal interests, but is concerned about funding expenses."
+    },
+    {
+      "id": "E06",
+      "theme": "Career insecurity",
+      "paraphrase": "A developer who enjoyed planning and optimisation work describes unemployment and uncertainty about what to do next."
+    },
+    {
+      "id": "E07",
+      "theme": "Life priorities",
+      "paraphrase": "A commenter expecting a future layoff wants time with family and a break from stressful corporate work."
+    },
+    {
+      "id": "E08",
+      "theme": "Life priorities",
+      "paraphrase": "A displaced parent describes serious financial uncertainty alongside the value of time with a young child."
+    },
+    {
+      "id": "E09",
+      "theme": "Career insecurity",
+      "paraphrase": "A parent describes restructuring and AI-related job loss, family time and pressure to resume earning."
+    },
+    {
+      "id": "E10",
+      "theme": "Career transition",
+      "paraphrase": "A long-serving technology worker expresses interest in leaving the profession for agriculture."
+    },
+    {
+      "id": "E11",
+      "theme": "Career transition",
+      "paraphrase": "A former developer attributes dismissal to budget cuts and experiments with animated creative content."
+    },
+    {
+      "id": "E12",
+      "theme": "Reemployment",
+      "paraphrase": "A commenter reports finding another job after several months of unemployment while also developing independent projects."
+    },
+    {
+      "id": "E13",
+      "theme": "Career insecurity",
+      "paraphrase": "An early-to-mid-career technology worker describes dismissal and questions whether to continue the same career path."
+    },
+    {
+      "id": "E14",
+      "theme": "Career transition",
+      "paraphrase": "A displaced long-serving employee uses severance to pursue vocational education."
+    },
+    {
+      "id": "E15",
+      "theme": "Career transition",
+      "paraphrase": "A former production worker describes moving into IT and higher education after job loss and a period of financial strain."
+    },
+    {
+      "id": "E16",
+      "theme": "Career insecurity",
+      "paraphrase": "A recently displaced IT worker with mortgage obligations is uncertain whether the next role will be in technology."
+    },
+    {
+      "id": "E17",
+      "theme": "Career insecurity",
+      "paraphrase": "An AI graduate describes difficulty obtaining a first job."
+    },
+    {
+      "id": "E18",
+      "theme": "Ongoing financial pressure",
+      "paraphrase": "An employed IT worker describes distance from family, financial strain and side projects intended to improve prospects."
+    }
+  ],
+  "limitations": [
+    "No complete corpus or replies retrieved; unknown selection mechanism.",
+    "One primary theme per selected account; overlapping experiences are simplified.",
+    "Evidence is paraphrased from self-reports, not independently verified; no handles or verbatim personal narratives are published.",
+    "No inference about all commenters, workers, causal AI effects or temporal trends is supported.",
+    "OllaBridge pairing and inference could not be completed in the authoring environment; no model-generated findings are claimed."
+  ]
+}

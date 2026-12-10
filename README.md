@@ -107,3 +107,7 @@ MIT license for source code only. Third-party comments and model weights remain 
 ## Device pairing
 
 Sign in at https://app.ollabridge.com and generate a fresh device code. Run `sentiopilot pair` and enter the code at the secure prompt; then run `sentiopilot models`. CLI tokens are stored in the user's local configuration, outside the repository. Use `sentiopilot unpair` to remove the local copy; revoke the device in the OllaBridge account separately. Never share credentials in GitHub or chat.
+
+## First case report
+
+Read the [evidence-linked manual case report](case_studies/ai_tech_layoffs/research-report.md), or open `sentiopilot workbench` and select **First case report**. This report is based on a purposive excerpt of 18 accounts, not the full corpus or model inference. The dashboard connection panel also supports device pairing and model discovery.

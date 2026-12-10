@@ -10,6 +10,8 @@ import streamlit as st
 from sentiopilot.youtube import YouTubeClient, collect
 from sentiopilot.research import research, FIRST_VIDEO, FIRST_QUESTION
 from sentiopilot.cloud import OllaBridge
+from sentiopilot.pairing import pair, normalize_base
+from importlib.resources import files
 
 st.set_page_config(page_title="SentioPilot | Research intelligence", page_icon="🔎", layout="wide")
 st.markdown("""<style>
@@ -23,9 +25,36 @@ if "research_root" not in st.session_state:
     st.session_state.research_root = str(Path(sys.argv[1]) if len(sys.argv)>1 else Path("results/first-video"))
 with st.sidebar:
     st.header("Research workspace")
-    mode = st.radio("Source", ["Existing run", "YouTube video", "Import JSONL"])
+    with st.expander("OllaBridge Cloud connection"):
+        server = st.text_input("Server URL", "https://app.ollabridge.com")
+        model_name = st.text_input("Model", os.getenv("OLLABRIDGE_MODEL", "qwen2.5:1.5b"))
+        code = st.text_input("Device pairing code", type="password")
+        if st.button("Pair device"):
+            try:
+                base, token = pair(code, server)
+                st.session_state.cloud_base = base
+                st.session_state.cloud_token = token
+                st.success("Device paired for this session.")
+            except (ValueError, RuntimeError) as exc:
+                st.error(str(exc))
+        if st.button("Discover models"):
+            try:
+                base = normalize_base(server)
+                token = st.session_state.get("cloud_token") if st.session_state.get("cloud_base") == base else None
+                cloud = OllaBridge(base=base, model=model_name, key=token)
+                st.session_state.available_models = [m["id"] for m in cloud.models().get("data", [])]
+            except (ValueError, RuntimeError, KeyError) as exc:
+                st.error(str(exc))
+        if st.session_state.get("available_models"):
+            model_name = st.selectbox("Available model", st.session_state.available_models)
+        if st.button("Disconnect session"):
+            st.session_state.pop("cloud_token", None)
+            st.session_state.pop("cloud_base", None)
+            st.session_state.pop("available_models", None)
+    mode = st.radio("Source", ["First case report", "Existing run", "YouTube video", "Import JSONL"],
+                    index=1 if (Path(st.session_state.research_root)/"research.json").exists() else 0)
     root = Path(st.text_input("Results directory", st.session_state.research_root))
-    if mode != "Existing run":
+    if mode in ("YouTube video", "Import JSONL"):
         question = st.text_area("Research question", FIRST_QUESTION)
         profile = st.selectbox("Codebook", ["employment", "general"])
         backend = st.selectbox("Similarity engine", ["lexical", "semantic", "cloud"],
@@ -45,13 +74,18 @@ with st.sidebar:
                     raise ValueError("Cloud processing requires explicit permission")
                 if mode == "YouTube video" and not policy:
                     raise ValueError("Review platform policies and obtain required approval before analysis")
+                cloud = None
+                if use_ai or backend == "cloud":
+                    base = normalize_base(server)
+                    token = st.session_state.get("cloud_token") if st.session_state.get("cloud_base") == base else None
+                    cloud = OllaBridge(base=base, model=model_name, key=token)
                 with st.spinner("Collecting and clustering comments; generating research insights…"):
                     if mode == "YouTube video":
                         manifest = collect(YouTubeClient(key or os.getenv("YOUTUBE_API_KEY")), url, root, int(limit) or None)
                         if not manifest["records"]:
                             raise ValueError("No comments collected; check collection.json")
                         source = root / "comments.jsonl"
-                        research(source, root, profile, question, backend, use_ai=use_ai,
+                        research(source, root, profile, question, backend, cloud=cloud, use_ai=use_ai,
                                  policy_reviewed=policy, allow_model_processing=allow)
                     else:
                         if upload is None:
@@ -64,7 +98,7 @@ with st.sidebar:
                         if source.exists():
                             raise ValueError("Use a new results directory")
                         source.write_bytes(upload.getvalue())
-                        research(source, root, profile, question, backend, use_ai=use_ai,
+                        research(source, root, profile, question, backend, cloud=cloud, use_ai=use_ai,
                                  policy_reviewed=policy, allow_model_processing=allow)
                     st.session_state.research_root = str(root)
                 st.success("Research complete")
@@ -73,6 +107,42 @@ with st.sidebar:
     st.divider()
     st.caption("Model: " + os.getenv("OLLABRIDGE_MODEL", "qwen2.5:1.5b"))
     st.caption("Local evidence • explicit cloud consent • exploratory findings")
+
+if mode == "First case report":
+    case = json.loads(files("sentiopilot").joinpath("profiles", "first_case_report.json").read_text(encoding="utf-8"))
+    st.subheader(case["title"])
+    st.warning(case["method"])
+    st.link_button("Open source video", case["video"])
+    a,b,c = st.columns(3)
+    a.metric("Selected accounts", case["sample_size"])
+    b.metric("Primary themes", len(case["counts"]))
+    c.metric("Findings", len(case["findings"]))
+    tab1,tab2,tab3 = st.tabs(["Research overview", "Evidence register", "Limitations"])
+    with tab1:
+        fig = px.bar(pd.DataFrame(case["counts"]), x="count", y="theme", orientation="h",
+                     color="theme", color_discrete_sequence=px.colors.qualitative.Safe)
+        fig.update_layout(showlegend=False, xaxis_title="Selected accounts (not population shares)", yaxis_title="")
+        st.plotly_chart(fig,use_container_width=True)
+        for finding in case["findings"]:
+            with st.container(border=True):
+                st.markdown("**" + finding["title"] + "**")
+                st.write(finding["insight"])
+                st.markdown("**Suggested action**")
+                st.write(finding["action"])
+                st.caption("Evidence: " + ", ".join(finding["ids"]))
+    with tab2:
+        theme = st.selectbox("Primary theme", ["All", *[x["theme"] for x in case["counts"]]])
+        for item in case["evidence"]:
+            if theme == "All" or item["theme"] == theme:
+                with st.container(border=True):
+                    st.caption(item["id"] + " · " + item["theme"])
+                    st.write(item["paraphrase"])
+    with tab3:
+        for item in case["limitations"]:
+            st.write("• " + item)
+    st.download_button("Download structured case report", json.dumps(case,ensure_ascii=False,indent=2),
+                       "first_case_report.json","application/json")
+    st.stop()
 
 try:
     result = json.loads((root / "research.json").read_text(encoding="utf-8"))
