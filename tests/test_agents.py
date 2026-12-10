@@ -24,7 +24,8 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(len(r["chapters"]),12)
             self.assertEqual(r["editor"]["status"],"offline")
             self.assertTrue((Path(d)/"extended_report.md").exists())
-            self.assertEqual(r["evidence_pool_size"],18)
+            self.assertEqual(r["evidence_pool_size"],26)
+            self.assertEqual(r["source_records"],18)
     def test_ai_resume(self):
         with tempfile.TemporaryDirectory() as d:
             cloud=MockCloud()

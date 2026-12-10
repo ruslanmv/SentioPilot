@@ -45,7 +45,12 @@ def load_agents(profile="employment", config=None):
 
 
 def case_source():
-    return json.loads(files("sentiopilot").joinpath("profiles","first_case_report.json").read_text(encoding="utf-8"))
+    root=files("sentiopilot").joinpath("profiles")
+    report=json.loads(root.joinpath("first_case_report.json").read_text(encoding="utf-8"))
+    example=json.loads(root.joinpath("first_case_extended_example.json").read_text(encoding="utf-8"))
+    report["supplemental_evidence"]=[e for e in example["evidence"] if e["reason"]=="supplemental observation from supplied excerpt"]
+    report["method"] += " Extended agent pool includes eight supplemental qualitative observations, not additional counted participants."
+    return report
 
 
 def evidence_pool(report):
@@ -64,8 +69,10 @@ def evidence_pool(report):
                                          "score":0,"reason":"similar comment","kind":"source_comment"}
         return list(pool.values()), report["question"], report["total"], "Computed cluster evidence subset"
     if "evidence" in report and "sample_size" in report:
-        return [{"id":e["id"],"text":e["paraphrase"],"group":e["theme"],"score":0,
-                 "reason":"manual purposive selection","kind":"paraphrase"} for e in report["evidence"]], report["title"], report["sample_size"], report["method"]
+        pool=[{"id":e["id"],"text":e["paraphrase"],"group":e["theme"],"score":0,
+                 "reason":"manual purposive selection","kind":"paraphrase"} for e in report["evidence"]]
+        pool.extend(report.get("supplemental_evidence",[]))
+        return pool, report["title"], report["sample_size"], report["method"]
     raise ValueError("Expected research.json or a curated case report")
 
 

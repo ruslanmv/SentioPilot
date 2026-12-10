@@ -12,6 +12,7 @@ from sentiopilot.research import research, FIRST_VIDEO, FIRST_QUESTION
 from sentiopilot.cloud import OllaBridge
 from sentiopilot.pairing import pair, normalize_base
 from sentiopilot.agent_ui import render_agents
+from sentiopilot.agents import case_source
 from importlib.resources import files
 
 st.set_page_config(page_title="SentioPilot | Research intelligence", page_icon="🔎", layout="wide")
@@ -142,7 +143,7 @@ if mode == "First case report":
         for item in case["limitations"]:
             st.write("• " + item)
     with tab4:
-        render_agents(case, Path("results/case-extended"), server, model_name, "curated")
+        render_agents(case_source(), Path("results/case-extended"), server, model_name, "curated")
     st.download_button("Download structured case report", json.dumps(case,ensure_ascii=False,indent=2),
                        "first_case_report.json","application/json")
     st.stop()
