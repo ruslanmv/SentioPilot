@@ -100,7 +100,7 @@ python -m unittest discover -s tests -v
 
 See [scientific methodology](docs/methodology.md), [privacy](docs/privacy.md), [OllaBridge integration](docs/ollabridge.md), and [first case study](case_studies/ai_tech_layoffs/README.md).
 
-Version 0.2.0 is an exploratory research implementation. Automated offline tests do not establish scientific validity or confirm live provider availability. The sample is self-selected; commentary and AI-generated insights are not verified claims or representative population estimates.
+Version 0.3.0 is an exploratory research implementation. Automated offline tests do not establish scientific validity or confirm live provider availability. The sample is self-selected; commentary and AI-generated insights are not verified claims or representative population estimates.
 
 MIT license for source code only. Third-party comments and model weights remain subject to their own terms.
 

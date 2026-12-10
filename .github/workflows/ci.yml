@@ -22,5 +22,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: sentiopilot analyze --input examples/synthetic.jsonl --output results/demo --profile employment
       - run: sentiopilot research --input examples/research_demo.jsonl --output results/research-demo
+      - run: sentiopilot extend --case employment --output results/case-extended
+      - run: sentiopilot extend --results results/research-demo --profile general
       - run: python -m compileall -q src
       - run: python -m pip wheel --no-deps . -w dist

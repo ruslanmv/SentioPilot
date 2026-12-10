@@ -11,6 +11,7 @@ from sentiopilot.youtube import YouTubeClient, collect
 from sentiopilot.research import research, FIRST_VIDEO, FIRST_QUESTION
 from sentiopilot.cloud import OllaBridge
 from sentiopilot.pairing import pair, normalize_base
+from sentiopilot.agent_ui import render_agents
 from importlib.resources import files
 
 st.set_page_config(page_title="SentioPilot | Research intelligence", page_icon="🔎", layout="wide")
@@ -117,7 +118,7 @@ if mode == "First case report":
     a.metric("Selected accounts", case["sample_size"])
     b.metric("Primary themes", len(case["counts"]))
     c.metric("Findings", len(case["findings"]))
-    tab1,tab2,tab3 = st.tabs(["Research overview", "Evidence register", "Limitations"])
+    tab1,tab2,tab3,tab4 = st.tabs(["Research overview", "Evidence register", "Limitations", "Extended report"])
     with tab1:
         fig = px.bar(pd.DataFrame(case["counts"]), x="count", y="theme", orientation="h",
                      color="theme", color_discrete_sequence=px.colors.qualitative.Safe)
@@ -140,6 +141,8 @@ if mode == "First case report":
     with tab3:
         for item in case["limitations"]:
             st.write("• " + item)
+    with tab4:
+        render_agents(case, Path("results/case-extended"), server, model_name, "curated")
     st.download_button("Download structured case report", json.dumps(case,ensure_ascii=False,indent=2),
                        "first_case_report.json","application/json")
     st.stop()
@@ -162,7 +165,7 @@ a.metric("Comments analyzed", result["total"])
 b.metric("Conversation clusters", len(result["clusters"]))
 c.metric("Evidence selections", sum(len(x["evidence"]) for x in result["clusters"]))
 d.metric("AI-coded clusters", sum(x["method"]=="ollabridge" for x in result["clusters"]))
-overview, explorer, evidence, report = st.tabs(["Overview", "Cluster atlas", "Evidence explorer", "Research report"])
+overview, explorer, evidence, report, extended = st.tabs(["Overview", "Cluster atlas", "Evidence explorer", "Research report", "Extended report"])
 clusters=result["clusters"]
 by_id={x["id"]:x for x in clusters}
 with overview:
@@ -257,3 +260,6 @@ with report:
         st.json(result["coverage"])
     st.download_button("Download local research report", (root/"research_report.md").read_text(encoding="utf-8"),
                        file_name="research_report.md",mime="text/markdown")
+
+with extended:
+    render_agents(result, root, server, model_name, "computed")
