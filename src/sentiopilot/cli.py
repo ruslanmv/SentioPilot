@@ -43,6 +43,18 @@ def main(argv=None):
     r.add_argument("--ai", action="store_true", help="Generate insights through OllaBridge Cloud")
     r.add_argument("--allow-model-processing", action="store_true")
     r.add_argument("--youtube-policy-reviewed", action="store_true")
+    e = sub.add_parser("extend", help="Extend a research report with specialist agent chapters")
+    source = e.add_mutually_exclusive_group(required=True)
+    source.add_argument("--results", help="Directory containing research.json")
+    source.add_argument("--case", choices=["employment"], help="Bundled curated case")
+    e.add_argument("--output")
+    e.add_argument("--profile", choices=["employment","general"], default="employment")
+    e.add_argument("--config")
+    e.add_argument("--agents", help="Comma-separated agent IDs")
+    e.add_argument("--ai", action="store_true")
+    e.add_argument("--allow-model-processing", action="store_true")
+    e.add_argument("--youtube-policy-reviewed", action="store_true")
+    e.add_argument("--fresh", action="store_true")
     w = sub.add_parser("workbench", help="Open the single-video research dashboard")
     w.add_argument("--results", default="results/first-video")
     d = sub.add_parser("dashboard")
@@ -103,6 +115,18 @@ def main(argv=None):
                               allow_model_processing=args.allow_model_processing)
             print(json.dumps({"comments":result["total"], "clusters":len(result["clusters"]),
                               "ai_failures":result["ai_failures"],"output":args.output}, indent=2))
+        if args.command == "extend":
+            from .agents import load_agents, case_source, extend_report
+            if args.case and not args.output:
+                raise ValueError("--case requires --output")
+            data = case_source() if args.case else json.loads((Path(args.results)/"research.json").read_text(encoding="utf-8"))
+            result = extend_report(data, args.output or args.results,
+                agents=load_agents(args.profile,args.config), selected_ids=args.agents.split(",") if args.agents else None,
+                use_ai=args.ai, allow_model_processing=args.allow_model_processing,
+                policy_reviewed=args.youtube_policy_reviewed, resume=not args.fresh,
+                progress=lambda agent,status: print(f"{agent}: {status}",file=sys.stderr))
+            print(json.dumps({"chapters":len(result["chapters"]),"editor":result["editor"]["status"]},indent=2))
+            return 0
         if args.command == "workbench":
             return subprocess.call([sys.executable, "-m", "streamlit", "run",
                                     str(Path(__file__).with_name("workbench.py")), "--server.address", "127.0.0.1",
@@ -114,7 +138,7 @@ def main(argv=None):
         if args.command == "purge":
             if not args.yes:
                 raise ValueError("Pass --yes to remove generated research files")
-            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md", "research.json", "research_report.md", "imported.jsonl"):
+            for name in ("comments.jsonl", "collection.json", "coded.jsonl", "ranked.csv", "summary.json", "report.md", "research.json", "research_report.md", "imported.jsonl", "extended_report.json", "extended_report.md"):
                 (Path(args.directory) / name).unlink(missing_ok=True)
             print("Generated research files removed.")
         return 0

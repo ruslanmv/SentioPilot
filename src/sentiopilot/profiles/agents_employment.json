@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "id": "career_promise",
+      "role": "Labour market researcher",
+      "title": "The traditional career promise",
+      "focus": "Examine employment expectations, job loss and career security; distinguish testimony from historical claims.",
+      "keywords": [
+        "career",
+        "employment",
+        "job",
+        "layoff",
+        "redundancy",
+        "experience"
+      ]
+    },
+    {
+      "id": "experience",
+      "role": "Human capital economist",
+      "title": "The perceived value of experience",
+      "focus": "Explore tenure, specialisation and perceived employability; distinguish reported experience from inferred risk.",
+      "keywords": [
+        "years",
+        "experience",
+        "senior",
+        "skills",
+        "software",
+        "career"
+      ]
+    },
+    {
+      "id": "structural_forces",
+      "role": "Technology and economics analyst",
+      "title": "AI and structural forces",
+      "focus": "Separate reported causes, perceived future risks and alternative explanations. Do not claim causal effects.",
+      "keywords": [
+        "ai",
+        "automation",
+        "restructuring",
+        "budget",
+        "cuts",
+        "company"
+      ]
+    },
+    {
+      "id": "psychology",
+      "role": "Qualitative wellbeing researcher",
+      "title": "The human experience of displacement",
+      "focus": "Describe explicitly expressed emotions, relief, anxiety and identity; do not diagnose or assert sequential stages.",
+      "keywords": [
+        "stress",
+        "anxiety",
+        "relief",
+        "panic",
+        "identity",
+        "family"
+      ]
+    },
+    {
+      "id": "life_stage",
+      "role": "Life-course researcher",
+      "title": "Life stage and financial obligations",
+      "focus": "Use only explicitly disclosed ages and obligations. Do not infer demographics or age discrimination.",
+      "keywords": [
+        "age",
+        "years",
+        "mortgage",
+        "children",
+        "retirement",
+        "debts"
+      ]
+    },
+    {
+      "id": "corporate_trust",
+      "role": "Organisational sociologist",
+      "title": "Corporate loyalty and trust",
+      "focus": "Examine statements about loyalty, corporate priorities and worker autonomy; include counterviews.",
+      "keywords": [
+        "loyalty",
+        "corporate",
+        "shareholders",
+        "company",
+        "trust"
+      ]
+    },
+    {
+      "id": "alternatives",
+      "role": "Career transition researcher",
+      "title": "The search for alternatives",
+      "focus": "Separate plans, actions and reported outcomes across new jobs, trades, businesses and creative work.",
+      "keywords": [
+        "business",
+        "retraining",
+        "farm",
+        "trade",
+        "creative",
+        "career"
+      ]
+    },
+    {
+      "id": "international",
+      "role": "Comparative social researcher",
+      "title": "The international dimension",
+      "focus": "Compare only explicitly disclosed locations and experiences. Do not infer nationality or representativeness.",
+      "keywords": [
+        "country",
+        "germany",
+        "uk",
+        "india",
+        "china",
+        "sweden",
+        "france"
+      ]
+    },
+    {
+      "id": "audience",
+      "role": "Media and communication researcher",
+      "title": "Why the creator resonates",
+      "focus": "Analyse audience reactions to presentation, storytelling and relatability; do not infer creator traits beyond evidence.",
+      "keywords": [
+        "video",
+        "story",
+        "channel",
+        "english",
+        "creator",
+        "family"
+      ]
+    },
+    {
+      "id": "ownership",
+      "role": "Entrepreneurship researcher",
+      "title": "From human capital to ownership",
+      "focus": "Explore autonomy, independent projects and diversified income as hypotheses; avoid guarantees or investment advice.",
+      "keywords": [
+        "business",
+        "independent",
+        "build",
+        "ownership",
+        "income",
+        "assets"
+      ]
+    },
+    {
+      "id": "limitations",
+      "role": "Research methods reviewer",
+      "title": "Evidence and methodological limitations",
+      "focus": "Identify sampling, selection, missing context, self-report, coding limits and counterexamples.",
+      "keywords": [
+        "evidence",
+        "disagree",
+        "opinion",
+        "reported",
+        "comment"
+      ]
+    },
+    {
+      "id": "meaning",
+      "role": "Social philosophy researcher",
+      "title": "The changing meaning of work",
+      "focus": "Explore stated values, family, autonomy and meaning; avoid projecting universal change.",
+      "keywords": [
+        "family",
+        "life",
+        "meaning",
+        "time",
+        "freedom",
+        "work"
+      ]
+    }
+  ]
+}

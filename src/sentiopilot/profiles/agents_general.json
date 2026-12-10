@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "agents": [
+    {
+      "id": "themes",
+      "role": "Qualitative researcher",
+      "title": "Dominant themes",
+      "focus": "Identify recurring perspectives and disagreements without generalising beyond the sample.",
+      "keywords": [
+        "experience",
+        "opinion",
+        "issue",
+        "problem"
+      ]
+    },
+    {
+      "id": "experience",
+      "role": "Narrative researcher",
+      "title": "Firsthand experiences",
+      "focus": "Separate personal reports from hearsay and generic encouragement.",
+      "keywords": [
+        "i",
+        "my",
+        "experience",
+        "worked"
+      ]
+    },
+    {
+      "id": "direction",
+      "role": "Discourse researcher",
+      "title": "Conversation directions",
+      "focus": "Explore expressed intentions and concerns; do not infer a temporal trend.",
+      "keywords": [
+        "future",
+        "will",
+        "want",
+        "hope"
+      ]
+    },
+    {
+      "id": "alternatives",
+      "role": "Applied research analyst",
+      "title": "Options and potential actions",
+      "focus": "Identify testable actions and constraints, not guaranteed solutions.",
+      "keywords": [
+        "should",
+        "try",
+        "help",
+        "change"
+      ]
+    },
+    {
+      "id": "counterviews",
+      "role": "Critical reviewer",
+      "title": "Counterexamples and limitations",
+      "focus": "Search for dissent, missing context and alternative explanations.",
+      "keywords": [
+        "disagree",
+        "but",
+        "however",
+        "not"
+      ]
+    }
+  ]
+}

@@ -111,3 +111,14 @@ Sign in at https://app.ollabridge.com and generate a fresh device code. Run `sen
 ## First case report
 
 Read the [evidence-linked manual case report](case_studies/ai_tech_layoffs/research-report.md), or open `sentiopilot workbench` and select **First case report**. This report is based on a purposive excerpt of 18 accounts, not the full corpus or model inference. The dashboard connection panel also supports device pairing and model discovery.
+
+## Multi-agent extended reports
+
+Add specialist chapters to an existing report or the first case study. The employment profile contains 12 agents (labour market, human capital, structural forces, wellbeing, life stage, corporate trust, alternatives, international context, audience, ownership, methods and meaning), plus an editorial synthesis. The general profile supports arbitrary topics. See [agent configuration and usage](docs/agents.md).
+
+```bash
+sentiopilot extend --case employment --output results/case-extended
+sentiopilot extend --results results/first-video --ai --allow-model-processing --youtube-policy-reviewed
+```
+
+Open the dashboard's Extended report tab, select specialists, and generate or extend the report. Custom JSON agent configurations and partial reruns are supported. Each chapter retains evidence-linked paragraphs and actions, per-agent status and limitations. Offline mode produces worksheets, not fabricated AI findings. No external sources are collected by these agents.
