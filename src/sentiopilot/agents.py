@@ -217,6 +217,7 @@ def extend_report(report, output, agents=None, selected_ids=None, cloud=None, us
         if old and old.get("run_key")==key and old["status"] in ("ollabridge","offline"):
             if progress: progress(a["id"],"reused")
             continue
+        if progress: progress(a["id"],"running")
         selected=select_evidence(a,pool)
         body,status=draft(a,selected,question,method,cloud if use_ai else None)
         chapters[a["id"]]={"agent_id":a["id"],"role":a["role"],"title":a["title"],"run_key":key,
@@ -231,6 +232,7 @@ def extend_report(report, output, agents=None, selected_ids=None, cloud=None, us
     referenced={i for c in ordered for s in c["paragraphs"]+c["actions"] for i in s["evidence_ids"]}
     epool=[e for e in pool if e["id"] in referenced]
     editorial_selection=select_evidence(editor,epool or pool)
+    if progress: progress("editor","running")
     editorial,status=draft(editor,editorial_selection,question,method,cloud if use_ai else None,
                             [c["title"]+": "+c["paragraphs"][0]["text"] for c in ordered])
     result={"version":VERSION,"created_at":now(),"source_hash":source_hash,"question":question,"source_method":method,
@@ -243,6 +245,7 @@ def extend_report(report, output, agents=None, selected_ids=None, cloud=None, us
                 "No external literature was retrieved; broader historical or economic assertions require independent verification."]}
     write_json(path,result)
     (output/"extended_report.md").write_text(render_extended(result),encoding="utf-8")
+    if progress: progress("editor",status)
     return result
 
 

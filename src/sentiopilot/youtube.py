@@ -76,7 +76,7 @@ class YouTubeClient:
             params["pageToken"] = token
 
 
-def collect(client, url, output, max_comments=None, include_replies=True):
+def collect(client, url, output, max_comments=None, include_replies=True, progress=None):
     from pathlib import Path
     vid = video_id(url)
     if max_comments is not None and max_comments < 1:
@@ -98,6 +98,8 @@ def collect(client, url, output, max_comments=None, include_replies=True):
                          "text": s.get("textOriginal", s.get("textDisplay", "")),
                          "likes": s.get("likeCount", 0), "published_at": s.get("publishedAt"),
                          "collected_at": stamp, "source": "youtube_api"})
+            if progress and (len(rows) == 1 or len(rows) % 25 == 0):
+                progress(len(rows))
         return max_comments is not None and len(rows) >= max_comments
 
     try:
@@ -141,4 +143,6 @@ def collect(client, url, output, max_comments=None, include_replies=True):
                 "warnings": list(dict.fromkeys(warnings))}
     write_jsonl(output / "comments.jsonl", rows)
     write_json(output / "collection.json", manifest)
+    if progress:
+        progress(len(rows))
     return manifest

@@ -141,13 +141,15 @@ def offline_insight(terms, evidence, topic_counts):
 
 
 def research(source, output, profile_name="employment", question=FIRST_QUESTION, backend="lexical",
-             k=None, cloud=None, use_ai=False, policy_reviewed=False, allow_model_processing=False):
+             k=None, cloud=None, use_ai=False, policy_reviewed=False, allow_model_processing=False, progress=None):
     import numpy as np
     source, output = Path(source), Path(output)
     if (use_ai or backend == "cloud") and not allow_model_processing:
         raise ValueError("Cloud processing requires explicit consent after privacy and platform review")
     if (use_ai or backend == "cloud") and cloud is None:
         cloud = OllaBridge()
+    if progress:
+        progress('prepare', 'Reading and coding unique comments')
     # Existing baseline handles API provenance, retention and policy gates.
     baseline = analyze(source, output, profile_name, policy_reviewed=policy_reviewed)
     original = read_comments(source)
@@ -155,6 +157,8 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
     if not rows:
         raise ValueError("No nonempty comments to cluster")
     coded = {r["id"]: r for r in (json.loads(line) for line in (output / "coded.jsonl").read_text(encoding="utf-8").splitlines())}
+    if progress:
+        progress('cluster', f'Computing {backend} vectors for {len(rows):,} comments')
     vectors, labels, centers, lexical, words, coords, quality = cluster_vectors(
         [r["text"] for r in rows], backend, cloud, k)
     groups = sorted(set(int(x) for x in labels), key=lambda x: (-int((labels == x).sum()), x))
@@ -162,6 +166,8 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
     for order, label in enumerate(groups, 1):
         idx = [i for i, value in enumerate(labels) if int(value) == label]
         cid = f"C{order:02d}"
+        if progress:
+            progress("evidence", f"Reviewing cluster {order} of {len(groups)} ({len(idx):,} comments)")
         terms = []
         if lexical is not None:
             weights = np.asarray(lexical[idx].mean(axis=0)).ravel()
@@ -186,6 +192,8 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
         points.extend({"id": rows[i]["id"], "cluster": cid, "x": float(coords[i, 0]),
                        "y": float(coords[i, 1]), "score": coded[rows[i]["id"]]["research_score"]}
                       for i in idx)
+    if progress:
+        progress('synthesis', 'Combining representative evidence across clusters')
     # Cross-cluster synthesis uses a balanced set of selected evidence, not just the largest cluster.
     cross = [c["evidence"][0] for c in clusters]
     overview = {"title": "Conversation directions", "direction": "Compare the cluster findings below.",
@@ -219,6 +227,8 @@ def research(source, output, profile_name="employment", question=FIRST_QUESTION,
                   "Research direction is inferred from sampled language, not population sentiment."]}
     write_json(output / "research.json", report)
     (output / "research_report.md").write_text(render_report(report), encoding="utf-8")
+    if progress:
+        progress("research_saved", "Cluster report saved")
     return report
 
 
