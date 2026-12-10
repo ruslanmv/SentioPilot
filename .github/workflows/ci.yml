@@ -38,3 +38,17 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+
+  docker-space:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python hf/prepare.py --output /tmp/sentiopilot-space
+      - run: docker build -t sentiopilot-hf /tmp/sentiopilot-space
+      - run: |
+          docker run -d --name sentio -p 7860:7860 sentiopilot-hf
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:7860/api/health
+          curl -fsS http://127.0.0.1:7860/ | grep SentioPilot
+          curl -fsS http://127.0.0.1:7860/api/bootstrap | grep demo
+      - if: always()
+        run: docker logs sentio || true

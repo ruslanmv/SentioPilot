@@ -1,0 +1,28 @@
+import tempfile
+import unittest
+from fastapi.testclient import TestClient
+from sentiopilot.web_api import create_app
+
+class HostingTests(unittest.TestCase):
+    def test_public_demo_has_no_live_capabilities(self):
+        with tempfile.TemporaryDirectory() as d:
+            client=TestClient(create_app(root=d,hosted_mode="demo"))
+            h={"X-SentioPilot":"local"}
+            self.assertEqual(client.get("/api/bootstrap").json()["mode"],"demo")
+            self.assertFalse(client.get("/api/settings").json()["cloud_configured"])
+            self.assertEqual(client.post("/api/pair",headers=h,json={"code":"ABCD1234"}).status_code,403)
+            self.assertEqual(client.get("/api/models").status_code,403)
+            self.assertEqual(client.post("/api/runs",headers=h,json={"url":"https://youtu.be/481aTyNjJwM"}).status_code,403)
+    def test_private_requires_key_for_all_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                create_app(root=d,hosted_mode="private",access_key="short")
+            key="test-only-key-not-a-real-secret"
+            client=TestClient(create_app(root=d,hosted_mode="private",access_key=key))
+            self.assertTrue(client.get("/api/bootstrap").json()["requires_access_key"])
+            for path in ["settings","models","history","runs/"+"a"*32,"runs/"+"a"*32+"/report","runs/"+"a"*32+"/download"]:
+                self.assertEqual(client.get("/api/"+path).status_code,401)
+            self.assertEqual(client.post("/api/pair",json={"code":"ABCD1234"},headers={"X-SentioPilot":"local"}).status_code,401)
+            self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key}).status_code,200)
+            self.assertEqual(client.get("/api/history",headers={"X-Sentio-Access":key}).status_code,200)
+            self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key,"Sec-Fetch-Site":"cross-site"}).status_code,403)
