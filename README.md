@@ -1,5 +1,24 @@
 # SentioPilot
 
+## React Research Studio (v0.4)
+
+**The primary UI is now React + TypeScript + Vite. No Streamlit installation is required.** Paste a YouTube URL, watch actual collection and analysis milestones, then explore the evidence-linked report.
+
+Requires Python 3.11+ and Node.js 22+.
+
+```bash
+pip install -e '.[web]'
+cd web
+npm install
+npm run build
+cd ..
+sentiopilot web
+```
+
+Open http://127.0.0.1:8765. Try the offline synthetic demo without credentials, or open Settings to configure YouTube and pair OllaBridge. For development, run the API in one terminal and `npm run dev` from web/ in another, then open the Vite URL. For multilingual semantic embeddings install `pip install -e '.[web,semantic]'`.
+
+The local API is single-user, loopback-only, and runs one analysis at a time. Reports remain in results/web; history reopens completed reports. Review platform and privacy obligations before live extraction. See [React studio guide](docs/web-studio.md). The old Streamlit commands are optional legacy tools, not dependencies of the React app.
+
 **From human voices to scientific insights.**
 
 An open-source research workbench for turning the comments and replies of a single YouTube video into conversation clusters, significant testimonies, similar comments, evidence-linked AI findings and actionable research reports.

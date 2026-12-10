@@ -4,6 +4,6 @@ title: SentioPilot
 type: software
 authors:
   - name: SentioPilot contributors
-version: 0.3.0
+version: 0.4.0
 repository-code: https://github.com/ruslanmv/SentioPilot
 license: MIT

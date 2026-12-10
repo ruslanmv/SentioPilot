@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e '.[dashboard]'
+      - run: python -m pip install -e '.[dashboard,web]' httpx
       - run: python -m unittest discover -s tests -v
       - run: sentiopilot analyze --input examples/synthetic.jsonl --output results/demo --profile employment
       - run: sentiopilot research --input examples/research_demo.jsonl --output results/research-demo
@@ -26,3 +26,15 @@ jobs:
       - run: sentiopilot extend --results results/research-demo --profile general
       - run: python -m compileall -q src
       - run: python -m pip wheel --no-deps . -w dist
+
+  react:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+        working-directory: web
+      - run: npm run build
+        working-directory: web
