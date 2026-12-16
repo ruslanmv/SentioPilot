@@ -11,6 +11,10 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 
 [Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
 
+## A simpler research studio
+
+The redesigned studio keeps **New research**, **History**, and optional **My Channel** in one workspace. Start with a video link or the no-credentials demo; required settings appear only when needed. After analysis, open **Ask report** to explore existing themes, recommendations and matching evidence locally. The assistant uses keyword retrieval and existing report content, not generated AI answers.
+
 ## What you can do
 
 - Collect accessible comments and replies from a YouTube video, subject to applicable permissions.
