@@ -9,7 +9,7 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
+[Hugging Face demo deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-recommended-for-visitors) · [Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
 
 ## A simpler research studio
 
@@ -44,6 +44,13 @@ The redesigned studio keeps **New research**, **History**, and optional **My Cha
 Built for researchers, journalists, analysts, and developers working with qualitative digital conversation data. Findings are exploratory, not representative population estimates or verified factual claims.
 
 ## Quick start
+
+### Try in your browser — no installation
+
+[![Hugging Face Spaces](https://img.shields.io/badge/Hugging%20Face-Open%20demo-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/ruslanmv/SentioPilot-Demo)
+
+The public demo link is available once the Space has been published and its build is running. It uses synthetic conversations and requires no API key or AI account. For deployment status and one-time setup, see [Hugging Face deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-recommended-for-visitors).
+
 
 **New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try the offline demo**. You do not need a YouTube key or an AI account to explore the synthetic example.
 

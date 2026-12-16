@@ -19,7 +19,7 @@ COPY src/ ./src/
 ARG INSTALL_SEMANTIC=0
 RUN if [ "$INSTALL_SEMANTIC" = "1" ]; then pip install --no-cache-dir '.[web,semantic]'; else pip install --no-cache-dir '.[web]'; fi
 COPY --from=frontend /build/dist /app/web/dist
-COPY hf_start.py /app/hf_start.py
+COPY hf_start.py deployment-mode.txt /app/
 RUN mkdir -p /home/user/results && chown -R user:user /home/user/results /app
 USER user
 EXPOSE 7860

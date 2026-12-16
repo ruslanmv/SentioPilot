@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 HF=ROOT/"hf"
 
-def prepare(destination):
+def prepare(destination, *, public_demo=False):
     destination=Path(destination).resolve()
     if destination==ROOT or ROOT.is_relative_to(destination) or destination.is_relative_to(ROOT/"src") or destination.is_relative_to(ROOT/"web") or destination.is_relative_to(HF):
         raise ValueError("Choose a separate staging directory (e.g. /tmp/sentiopilot-space)")
@@ -30,10 +30,14 @@ def prepare(destination):
         shutil.copy2(source,target)
     for name in ("Dockerfile","README.md","hf_start.py",".dockerignore",".gitignore","DEPLOYMENT.md"):
         shutil.copy2(HF/name,destination/name)
+    # The generated marker is part of the image, not a mutable Space variable.
+    (destination/"deployment-mode.txt").write_text(
+        "public-demo\n" if public_demo else "configurable\n", encoding="utf-8")
     print(destination)
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",required=True)
+    parser.add_argument("--public-demo",action="store_true",help="Lock the image to synthetic-only public mode")
     args=parser.parse_args()
-    prepare(args.output)
+    prepare(args.output, public_demo=args.public_demo)

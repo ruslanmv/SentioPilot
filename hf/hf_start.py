@@ -4,10 +4,22 @@ from pathlib import Path
 import uvicorn
 from sentiopilot.web_api import create_app
 
-def main():
-    mode=os.getenv("SENTIO_HF_MODE","demo").lower()
-    if mode not in ("demo","private"):
+def deployment_mode(marker=None):
+    marker = Path(marker) if marker is not None else Path(__file__).with_name("deployment-mode.txt")
+    policy = marker.read_text(encoding="utf-8").strip()
+    if policy == "public-demo":
+        # A stale or misconfigured Space variable must not enable private research.
+        return "demo"
+    if policy != "configurable":
+        raise RuntimeError("Unknown deployment policy; rebuild the Space from a staged folder")
+    mode = os.getenv("SENTIO_HF_MODE", "demo").lower()
+    if mode not in ("demo", "private"):
         raise RuntimeError("SENTIO_HF_MODE must be demo or private")
+    return mode
+
+
+def main():
+    mode = deployment_mode()
     key=os.getenv("SENTIO_ACCESS_KEY","")
     if mode=="private" and len(key)<24:
         raise RuntimeError("Set a random SENTIO_ACCESS_KEY secret (at least 24 characters)")
