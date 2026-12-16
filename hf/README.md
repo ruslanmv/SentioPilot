@@ -13,15 +13,14 @@ short_description: Evidence-linked conversation research
 
 **Understand what people really think.**
 
-Open the **App** tab to use the responsive SentioPilot research studio in your browser. The public demo needs no local installation, YouTube API key, Google sign-in or AI account.
+Open the **App** tab to access your private research workspace from desktop or mobile. Analyze authorized YouTube conversations, discover recurring themes, explore supporting evidence and export transparent research reports.
 
-1. Select **Run offline demo**.
-2. Explore conversation themes and supporting comments.
-3. Open **Ask report** to ask about themes, limitations, or matching evidence.
-4. Export the example report.
+1. Unlock your workspace with its access key.
+2. Paste a YouTube video URL and configure authorized API access when needed.
+3. Explore your report and ask questions about the selected evidence.
 
-A fresh private Space also starts in demo mode until the operator configures live research. The public deployment is locked to the synthetic sample; it cannot collect real YouTube comments, connect accounts, pair devices or send evidence to cloud models. The report assistant searches existing selected evidence locally rather than generating AI answers.
+Cloud AI is optional. No Google account connection is required for public video research with a configured API key. The report assistant searches existing evidence locally.
 
-For live YouTube research, deploy a separate **private Docker Space** and configure credentials and applicable permissions as described in [DEPLOYMENT.md](DEPLOYMENT.md). My Channel OAuth remains a local-only feature. Never publish raw comment data or credentials.
+Administrators: configure `SENTIO_ACCESS_KEY` in the Space's secrets to enable the workspace. Add `YOUTUBE_API_KEY` server-side or enter it in Settings. See [deployment and governance](DEPLOYMENT.md). Keep this Space private. My Channel OAuth remains local-only.
 
-[Source code and desktop installation](https://github.com/ruslanmv/SentioPilot)
+[Source code](https://github.com/ruslanmv/SentioPilot)

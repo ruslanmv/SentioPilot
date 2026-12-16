@@ -62,10 +62,11 @@ def resolve_static():
     return checkout / "web" / "dist" if checkout else packaged
 
 
-def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key=""):
+def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key="", *, allow_unconfigured_private=False):
     if hosted_mode not in ("local","demo","private"):
         raise ValueError("Invalid hosting mode")
-    if hosted_mode=="private" and len(access_key)<24:
+    configuration_required = hosted_mode=="private" and len(access_key)<24
+    if configuration_required and not allow_unconfigured_private:
         raise ValueError("Private hosting requires a random access key of at least 24 characters")
     root=Path(root if root is not None else default_results_dir()).resolve()
     root.mkdir(parents=True,exist_ok=True)
@@ -81,14 +82,13 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     @app.middleware("http")
     async def protect(request:Request, call_next):
         if request.url.path.startswith("/api/"):
+            if configuration_required and request.url.path!="/api/bootstrap":
+                return JSONResponse({"detail":"Workspace configuration required"},status_code=503,headers={"Cache-Control":"no-store"})
             if hosted_mode=="private" and request.url.path!="/api/bootstrap" and not hmac.compare_digest(request.headers.get("x-sentio-access","").encode(),access_key.encode()):
-                from fastapi.responses import JSONResponse
                 return JSONResponse({"detail":"Private workspace access key required"},status_code=401,headers={"Cache-Control":"no-store"})
             if request.headers.get("sec-fetch-site")=="cross-site":
-                from fastapi.responses import JSONResponse
                 return JSONResponse({"detail":"Cross-site requests denied"},status_code=403)
             if request.method not in ("GET","HEAD") and request.headers.get("x-sentiopilot")!="local":
-                from fastapi.responses import JSONResponse
                 return JSONResponse({"detail":"Local client header required"},status_code=403)
         response=await call_next(request)
         if request.url.path.startswith("/api/"):
@@ -115,7 +115,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             meta=json.loads((p/"studio.json").read_text())
             research=json.loads((p/"research.json").read_text())
             coverage=research.get("coverage") or {}
-            if hosted_mode=="demo" and not meta.get("demo"):
+            if (hosted_mode=="demo" and not meta.get("demo")) or (hosted_mode=="private" and meta.get("demo")):
                 raise HTTPException(404,"Report not available")
             if coverage.get("source")=="youtube_api":
                 stamp=coverage.get("collected_at")
@@ -128,7 +128,10 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
 
     @app.get("/api/bootstrap")
     def bootstrap():
-        return {"mode":hosted_mode,"requires_access_key":hosted_mode=="private"}
+        result = {"mode":hosted_mode,"requires_access_key":hosted_mode=="private"}
+        if configuration_required:
+            result["configuration_required"] = True
+        return result
 
     @app.get("/api/health")
     def health():
@@ -238,6 +241,8 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
 
     @app.post("/api/runs",status_code=202)
     def start(body:RunInput):
+        if hosted_mode=="private" and body.demo:
+            raise HTTPException(403,"Synthetic research is not available in the private workspace")
         if hosted_mode=="demo":
             if not body.demo: raise HTTPException(403,"Public Space supports only the synthetic demo")
             body=RunInput(demo=True,use_ai=False,profile="employment",backend="lexical")
@@ -316,7 +321,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             if run_id in jobs:
                 return json.loads(json.dumps(jobs[run_id]))
         if (folder(run_id)/"studio.json").is_file():
-            if hosted_mode=="demo": read_report(run_id)
+            if hosted_mode in ("demo","private"): read_report(run_id)
             return {"status":"complete","stage":"report","detail":"Report saved","metrics":{}}
         raise HTTPException(404,"Run not found")
 
@@ -341,7 +346,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             if not re.fullmatch(r"[a-f0-9]{32}",p.name) or p.is_symlink(): continue
             try:
                 meta=json.loads((p/"studio.json").read_text())
-                if hosted_mode=="demo" and not meta.get("demo"): continue
+                if (hosted_mode=="demo" and not meta.get("demo")) or (hosted_mode=="private" and meta.get("demo")): continue
                 result.append({"id":p.name,"demo":meta["demo"],"video_id":meta["video_id"]})
             except (OSError,ValueError,KeyError): continue
             if len(result)>=30: break

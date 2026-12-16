@@ -32,7 +32,11 @@ def prepare(destination, *, public_demo=False):
         shutil.copy2(HF/name,destination/name)
     # The generated marker is part of the image, not a mutable Space variable.
     (destination/"deployment-mode.txt").write_text(
-        "public-demo\n" if public_demo else "configurable\n", encoding="utf-8")
+        "public-demo\n" if public_demo else "private-production\n", encoding="utf-8")
+    if public_demo:
+        readme = destination / "README.md"
+        text = readme.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+        readme.write_text(text + "\n---\n\n# SentioPilot — demonstration\n\nOpen the App tab to explore a synthetic example. This separate public image cannot access real conversations or cloud AI.\n", encoding="utf-8")
     print(destination)
 
 if __name__=="__main__":
