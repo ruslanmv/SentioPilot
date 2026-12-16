@@ -14,7 +14,18 @@ Target: [ruslanmv/SentioPilot-Demo](https://huggingface.co/spaces/ruslanmv/Senti
 
 The workflow builds and smoke-tests the exact public deployment before uploading. The staged Docker image includes a public-demo policy marker that overrides a mistaken private-mode variable. It does not expose real research or credentials. A deployment upload is not confirmation of successful hosted startup.
 
-## Private Docker Space (live research)
+## Deploy to the existing private SentioPilot Space
+
+If [ruslanmv/SentioPilot](https://huggingface.co/spaces/ruslanmv/SentioPilot) displays **Get started with your Docker Space**, the Space has not received the complete application. Do not copy the example Hello World app. The existing Space is the deployment target; no second Space or visibility change is necessary.
+
+1. Add a fine-grained Hugging Face token with write access to **ruslanmv/SentioPilot** as the GitHub repository secret [HF_TOKEN](https://github.com/ruslanmv/SentioPilot/settings/secrets/actions/new). `HF_DEMO_TOKEN` is for the separate public demo, not this Space.
+2. Merge the deployment changes into main. The [private deployment workflow](https://github.com/ruslanmv/SentioPilot/actions/workflows/deploy-hf.yml) then runs automatically; it can also be started manually on main.
+3. The workflow builds and tests the actual Docker app in demo and private modes, uploads the complete Space root to the existing repository, verifies the files at the returned Hub commit and observes the reported runtime stage.
+4. Open [SentioPilot](https://huggingface.co/spaces/ruslanmv/SentioPilot) and select the **App** tab. With default runtime variables, the private Space opens the credential-free synthetic demo. To enable live research, configure the separate runtime secrets below.
+
+**Manual fallback:** Download the `SentioPilot-HuggingFace-Docker` artifact from the private deployment workflow, unzip its inner ZIP, and upload the extracted files and directories to the **root** of the existing Space. The root must contain `README.md`, `Dockerfile`, `hf_start.py`, `deployment-mode.txt`, `pyproject.toml`, `src/` and `web/`. Do not upload just the GitHub `hf/` directory or leave the bundle inside a nested folder. The artifact contains application source only, not credentials or reports.
+
+### Private Docker Space (live research)
 
 1. Sign in at https://huggingface.co/new-space. Create a Space named SentioPilot, choose Docker (Blank), and select Private visibility.
 2. On your computer, from the GitHub checkout, run:
@@ -22,7 +33,7 @@ The workflow builds and smoke-tests the exact public deployment before uploading
 ```bash
 pip install -U huggingface_hub
 hf auth login
-python hf/deploy.py --space YOUR_USERNAME/SentioPilot
+python hf/deploy.py --space YOUR_USERNAME/SentioPilot --existing-only --wait-seconds 600
 ```
 
 The deploy script stages a clean standalone Space root, uploads the frontend, research engine, Dockerfile and YAML README, and refuses a public existing Space unless explicitly using --public-demo. It does not upload data, tokens, node_modules or local results. Hugging Face builds the Docker image automatically.
@@ -72,4 +83,4 @@ Docker Spaces documentation: https://huggingface.co/docs/hub/en/spaces-sdks-dock
 
 Create a fine-grained Hugging Face token with write access to this Space only at https://huggingface.co/settings/tokens. Store it as a GitHub **repository Actions secret** named `HF_TOKEN` at https://github.com/ruslanmv/SentioPilot/settings/secrets/actions/new. Never paste the token into chat, a file, or workflow inputs.
 
-Review the manual deployment workflow at .github/workflows/deploy-hf.yml, then open https://github.com/ruslanmv/SentioPilot/actions/workflows/deploy-hf.yml and choose **Run workflow** on main. The runner uploads to the existing private Space. The uploader checks private visibility. It does not configure runtime credentials; add the research secrets in Hugging Face Space Settings separately. A successful upload is not proof that the Docker build or live AI inference succeeded: inspect the Space logs after uploading. Revoke the deployment token when no longer needed.
+The private deployment runs on relevant changes to main, or via **Run workflow**. Missing authorization is an explicit deployment failure, not a successful upload. The package artifact remains available for manual installation. The workflow never changes Space visibility or requests paid hardware. Runtime secrets remain separate; check the Space App tab and build logs even after the API reports RUNNING.
