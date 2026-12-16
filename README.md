@@ -9,7 +9,7 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-[Hugging Face demo deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-recommended-for-visitors) · [Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
+[Hugging Face demo deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-optional) · [Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
 
 ## A simpler research studio
 
@@ -47,13 +47,13 @@ Built for researchers, journalists, analysts, and developers working with qualit
 
 ### Open your private Hugging Face workspace
 
-[Open SentioPilot on Hugging Face](https://huggingface.co/spaces/ruslanmv/SentioPilot) (owner and authorized collaborators). If the Space is still showing its Docker starter page, follow the [existing private Space deployment instructions](hf/DEPLOYMENT.md#deploy-to-the-existing-private-sentiopilot-space). The app becomes usable after the Docker source is uploaded and the remote build starts successfully.
+[Open SentioPilot on Hugging Face](https://huggingface.co/spaces/ruslanmv/SentioPilot) (owner and authorized collaborators). If the Space is still showing its Docker starter page, follow the [existing private Space deployment instructions](hf/DEPLOYMENT.md#existing-private-sentiopilot-space). The app becomes usable after the Docker source is uploaded and the remote build starts successfully.
 
 ### Try in your browser — no installation
 
 [![Hugging Face Spaces](https://img.shields.io/badge/Hugging%20Face-Open%20demo-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/ruslanmv/SentioPilot-Demo)
 
-The public demo link is available once the Space has been published and its build is running. It uses synthetic conversations and requires no API key or AI account. For deployment status and one-time setup, see [Hugging Face deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-recommended-for-visitors).
+The public demo link is available once the Space has been published and its build is running. It uses synthetic conversations and requires no API key or AI account. For deployment status and one-time setup, see [Hugging Face deployment](hf/DEPLOYMENT.md#click-to-use-public-demo-optional).
 
 
 **New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try the offline demo**. You do not need a YouTube key or an AI account to explore the synthetic example.
