@@ -62,3 +62,21 @@ class DeployTests(unittest.TestCase):
         api.get_space_runtime.return_value = SimpleNamespace(stage="RUNNING")
         deploy_module.wait_for_runtime(api, "owner/space", 1)
         api.get_space_runtime.assert_called_once_with("owner/space")
+
+    def test_designated_private_space_gets_bound_marker(self):
+        api = self.api()
+        api.repo_info.return_value.visibility = "private"
+        def inspect_upload(**kwargs):
+            marker=Path(kwargs["folder_path"])/"deployment-mode.txt"
+            self.assertEqual(marker.read_text(),"hf-private:ruslanmv/SentioPilot\n")
+            return SimpleNamespace(oid="test-commit")
+        api.upload_folder.side_effect=inspect_upload
+        with patch.object(deploy_module,"prepare",side_effect=self.fake_prepare):
+            deploy_module.deploy(api,"ruslanmv/SentioPilot",existing_only=True)
+
+    def test_protected_space_is_not_private_app(self):
+        api=self.api()
+        api.repo_info.return_value.visibility="protected"
+        with self.assertRaises(ValueError):
+            deploy_module.deploy(api,"ruslanmv/SentioPilot",existing_only=True)
+        api.upload_folder.assert_not_called()

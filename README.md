@@ -49,7 +49,7 @@ Built for researchers, journalists, analysts, and developers working with qualit
 
 [Open SentioPilot on Hugging Face](https://huggingface.co/spaces/ruslanmv/SentioPilot) (owner and authorized collaborators). If the Space is still showing its Docker starter page, follow the [existing private Space deployment instructions](hf/DEPLOYMENT.md#existing-private-sentiopilot-space). The app becomes usable after the Docker source is uploaded and the remote build starts successfully.
 
-The hosted production workspace is for real research; no synthetic demo is offered there. Set the workspace access key once in the Space's settings. Local installations retain the optional demo.
+The hosted production workspace is for real research; no synthetic demo is offered there. Sign in to Hugging Face and keep the Space Private; the designated deployment does not require a separate workspace password. Local installations retain the optional demo.
 
 **New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try the offline demo**. You do not need a YouTube key or an AI account to explore the synthetic example.
 

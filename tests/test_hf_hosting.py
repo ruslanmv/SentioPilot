@@ -76,3 +76,36 @@ class HostingTests(unittest.TestCase):
             for path in ("settings","history","health","models"):
                 self.assertEqual(client.get("/api/"+path).status_code,503)
             self.assertEqual(client.post("/api/runs",headers={"X-SentioPilot":"local"},json={"demo":True}).status_code,503)
+
+    def test_trusted_private_proxy_access(self):
+        with tempfile.TemporaryDirectory() as d:
+            client=TestClient(create_app(root=d,hosted_mode="private",trusted_private_proxy=True))
+            self.assertEqual(client.get("/api/bootstrap").json(),{"mode":"private","requires_access_key":False})
+            self.assertEqual(client.get("/api/settings").status_code,200)
+            self.assertEqual(client.get("/api/history").status_code,200)
+            self.assertEqual(client.get("/api/history",headers={"Sec-Fetch-Site":"cross-site"}).status_code,403)
+            self.assertEqual(client.post("/api/runs",json={"demo":True}).status_code,403)
+            self.assertEqual(client.post("/api/runs",headers={"X-SentioPilot":"local"},json={"demo":True}).status_code,403)
+            with self.assertRaises(ValueError):
+                create_app(root=d,hosted_mode="demo",trusted_private_proxy=True)
+
+    def test_proxy_marker_is_bound_to_intended_space(self):
+        import importlib.util
+        from pathlib import Path
+        from unittest.mock import patch
+        spec=importlib.util.spec_from_file_location("hf_start",Path(__file__).resolve().parents[1]/"hf"/"hf_start.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as d:
+            marker=Path(d)/"deployment-mode.txt"
+            marker.write_text("hf-private:ruslanmv/SentioPilot\n")
+            self.assertEqual(module.deployment_mode(marker),"private")
+            with patch.dict("os.environ",{"SPACE_ID":"ruslanmv/SentioPilot","SPACE_HOST":"ruslanmv-sentiopilot.hf.space"},clear=True):
+                self.assertTrue(module.use_hf_access(marker))
+                marker.write_text("private-production\n")
+                self.assertFalse(module.use_hf_access(marker))
+                marker.write_text("hf-private:ruslanmv/SentioPilot\n")
+            with patch.dict("os.environ",{"SPACE_ID":"other/SentioPilot","SPACE_HOST":"other-sentiopilot.hf.space"},clear=True):
+                self.assertFalse(module.use_hf_access(marker))
+            with patch.dict("os.environ",{},clear=True):
+                self.assertFalse(module.use_hf_access(marker))
