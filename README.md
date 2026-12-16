@@ -45,6 +45,10 @@ Built for researchers, journalists, analysts, and developers working with qualit
 
 ## Quick start
 
+### Open your private Hugging Face workspace
+
+[Open SentioPilot on Hugging Face](https://huggingface.co/spaces/ruslanmv/SentioPilot) (owner and authorized collaborators). If the Space is still showing its Docker starter page, follow the [existing private Space deployment instructions](hf/DEPLOYMENT.md#deploy-to-the-existing-private-sentiopilot-space). The app becomes usable after the Docker source is uploaded and the remote build starts successfully.
+
 ### Try in your browser — no installation
 
 [![Hugging Face Spaces](https://img.shields.io/badge/Hugging%20Face-Open%20demo-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/spaces/ruslanmv/SentioPilot-Demo)
