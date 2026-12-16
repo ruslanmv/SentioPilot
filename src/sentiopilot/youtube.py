@@ -3,7 +3,7 @@ import json
 import re
 import time
 from urllib.parse import urlparse, parse_qs, urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from .storage import now, write_json, write_jsonl
 
@@ -36,18 +36,22 @@ class APIError(RuntimeError):
 
 
 class YouTubeClient:
-    def __init__(self, key):
-        if not key:
-            raise ValueError("Set YOUTUBE_API_KEY")
+    def __init__(self, key=None, *, access_token=None):
+        if not key and not access_token:
+            raise ValueError("Set YOUTUBE_API_KEY or connect your channel")
         self.key = key
+        self.access_token = access_token
         self.requests = 0
 
     def get(self, endpoint, **params):
-        url = "https://www.googleapis.com/youtube/v3/" + endpoint + "?" + urlencode({**params, "key": self.key})
+        if self.key and not self.access_token:
+            params["key"] = self.key
+        url = "https://www.googleapis.com/youtube/v3/" + endpoint + "?" + urlencode(params)
+        request = Request(url, headers={"Authorization": "Bearer " + self.access_token}) if self.access_token else url
         for attempt in range(4):
             self.requests += 1
             try:
-                with urlopen(url, timeout=30) as response:
+                with urlopen(request, timeout=30) as response:
                     return json.load(response)
             except HTTPError as exc:
                 try:

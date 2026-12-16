@@ -6,20 +6,24 @@ import re
 import threading
 import uuid
 import webbrowser
+import tempfile
+import shutil
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse, JSONResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .studio_runner import run_studio
 from .cloud import OllaBridge, DEFAULT_BASE
 from .pairing import pair, save_token, load_token
 from .youtube import video_id
+from .channel import ChannelSession
 
 class RunInput(BaseModel):
     url: str = Field(default="", max_length=2048)
     demo: bool = False
+    owner_video: bool = False
     youtube_key: str = Field(default="", max_length=500)
     use_ai: bool = False
     policy_reviewed: bool = False
@@ -71,6 +75,9 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
         app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
     lock=threading.Lock()
     jobs={}
+    channel = ChannelSession()
+    owner_storage = tempfile.TemporaryDirectory(prefix="sentiopilot-channel-") if hosted_mode == "local" else None
+    owner_runs = set()
     @app.middleware("http")
     async def protect(request:Request, call_next):
         if request.url.path.startswith("/api/"):
@@ -92,7 +99,12 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     def folder(run_id):
         if not re.fullmatch(r"[a-f0-9]{32}",run_id):
             raise HTTPException(404,"Unknown run")
-        p=root/run_id
+        if run_id in owner_runs:
+            if not channel.connected():
+                raise HTTPException(403,"Reconnect your channel or start a new analysis.")
+            p=Path(owner_storage.name)/run_id
+        else:
+            p=root/run_id
         if p.is_symlink():
             raise HTTPException(404,"Unknown run")
         return p
@@ -130,6 +142,80 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                 "cloud_configured":bool(os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE)),
                 "model":os.getenv("OLLABRIDGE_MODEL","qwen2.5:1.5b"),"server":DEFAULT_BASE}
 
+    def local_channel():
+        if hosted_mode != "local":
+            raise HTTPException(403,"My Channel is available only in the local studio.")
+        return channel
+
+    def clear_owner_runs():
+        # Called under the job lock, with no active run.
+        for rid in list(owner_runs):
+            shutil.rmtree(Path(owner_storage.name)/rid, ignore_errors=False) if (Path(owner_storage.name)/rid).exists() else None
+            jobs.pop(rid, None)
+            owner_runs.discard(rid)
+
+    @app.get("/api/channel/status")
+    def channel_status():
+        return {"available": hosted_mode == "local" and channel.configured,
+                "connected": hosted_mode == "local" and channel.connected()}
+
+    @app.post("/api/channel/connect")
+    def channel_connect(request: Request):
+        local_channel()
+        if request.url.hostname != "127.0.0.1" or request.url.scheme != "http":
+            raise HTTPException(400,"Open the local studio at http://127.0.0.1 before connecting.")
+        with lock:
+            if any(j["status"]=="running" for j in jobs.values()):
+                raise HTTPException(409,"Finish the current run first.")
+            try:
+                if not channel.connected():
+                    clear_owner_runs()
+                url, state = channel.begin(request.url.port or 80)
+            except (ValueError, OSError) as exc:
+                raise HTTPException(400,str(exc)) from None
+        response = JSONResponse({"url":url})
+        response.set_cookie("sentio_oauth_state",state,max_age=600,httponly=True,
+                            samesite="lax",path="/oauth/youtube/callback")
+        return response
+
+    @app.get("/oauth/youtube/callback")
+    def channel_callback(request: Request, state: str="", code: str="", error: str=""):
+        local_channel()
+        outcome = "error"
+        if not error:
+            try:
+                channel.finish(state,request.cookies.get("sentio_oauth_state",""),code)
+                outcome = "connected"
+            except (RuntimeError, ValueError, TypeError):
+                pass
+        response = RedirectResponse("/?channel="+outcome,status_code=303,
+                                    headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})
+        response.delete_cookie("sentio_oauth_state",path="/oauth/youtube/callback")
+        return response
+
+    @app.get("/api/channel/overview")
+    def channel_overview(page: str=""):
+        local_channel()
+        if len(page)>500:
+            raise HTTPException(400,"Invalid page token.")
+        try:
+            return channel.overview(page)
+        except (RuntimeError,ValueError,KeyError):
+            raise HTTPException(400,"Cannot load your channel. Check Google authorization and API access.") from None
+
+    @app.post("/api/channel/disconnect")
+    def channel_disconnect():
+        local_channel()
+        with lock:
+            if any(j["status"]=="running" for j in jobs.values()):
+                raise HTTPException(409,"Finish the current run before disconnecting.")
+            try:
+                clear_owner_runs()
+            except OSError:
+                raise HTTPException(500,"Could not remove temporary channel reports. Close other files and retry.") from None
+            revoked=channel.disconnect()
+        return {"disconnected":True,"revoked":revoked}
+
     @app.post("/api/pair")
     def connect(body:PairInput):
         if hosted_mode=="demo": raise HTTPException(403,"Pairing is disabled in public demo mode")
@@ -156,13 +242,23 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
         if body.profile not in ("auto","employment","general") or body.backend not in ("lexical","semantic","cloud"):
             raise HTTPException(400,"Invalid research settings")
         cloud=None
+        owner_client=None
         key=body.youtube_key or os.getenv("YOUTUBE_API_KEY","")
         ai=body.use_ai and not body.demo
         if not body.demo:
             try: video_id(body.url.strip())
             except ValueError as exc: raise HTTPException(400,str(exc)) from None
-            if not key: raise HTTPException(400,"Set a YouTube API key in Settings.")
             if not body.policy_reviewed: raise HTTPException(400,"Confirm applicable YouTube data permissions in Settings.")
+            if body.owner_video:
+                local_channel()
+                if ai or body.backend!="lexical":
+                    raise HTTPException(400,"My Channel currently supports local descriptive analysis only.")
+                try:
+                    owner_client=channel.owned_video(video_id(body.url.strip()))
+                except (RuntimeError,ValueError,KeyError):
+                    raise HTTPException(400,"Connect your channel and select one of your videos.") from None
+                key=""
+            elif not key: raise HTTPException(400,"Set a YouTube API key in Settings.")
             if body.backend=="cloud" and not ai: raise HTTPException(400,"Cloud embeddings require AI mode.")
             if ai:
                 if not body.allow_model_processing: raise HTTPException(400,"Confirm permission for AI evidence processing.")
@@ -184,7 +280,12 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                 raise HTTPException(409,"Workspace run limit reached; remove old results or restart the Space")
             if any(j["status"]=="running" for j in jobs.values()):
                 raise HTTPException(409,"A research run is already active.")
+            if owner_client is not None and not channel.connected():
+                raise HTTPException(403,"Channel connection expired.")
             rid=uuid.uuid4().hex
+            if owner_client is not None:
+                owner_runs.add(rid)
+            run_path=folder(rid)
             jobs[rid]={"status":"running","stage":"collect","detail":"Starting research","metrics":{}}
         def emit(event):
             with lock:
@@ -193,9 +294,10 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                 j["metrics"].update({k:v for k,v in event.items() if k not in ("stage","detail")})
         def worker():
             try:
-                runner(folder(rid),url=body.url.strip(),youtube_key=key,demo=body.demo,profile=body.profile,
+                runner(run_path,url=body.url.strip(),youtube_key=key,demo=body.demo,profile=body.profile,
                        backend=body.backend,cloud=cloud,use_ai=ai,allow_model_processing=body.allow_model_processing,
-                       policy_reviewed=body.policy_reviewed,max_comments=body.max_comments,progress=emit)
+                       policy_reviewed=body.policy_reviewed,max_comments=body.max_comments,progress=emit,
+                       **({"client":owner_client} if owner_client is not None else {}))
                 with lock: jobs[rid]["status"]="complete"
             except Exception:
                 # Never expose credentials or traceback in the browser.
@@ -229,7 +331,10 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     @app.get("/api/history")
     def history():
         result=[]
-        for p in sorted(root.iterdir(),key=lambda x:x.stat().st_mtime,reverse=True):
+        paths=list(root.iterdir())
+        if owner_storage is not None and channel.connected():
+            paths.extend(Path(owner_storage.name).iterdir())
+        for p in sorted(paths,key=lambda x:x.stat().st_mtime,reverse=True):
             if not re.fullmatch(r"[a-f0-9]{32}",p.name) or p.is_symlink(): continue
             try:
                 meta=json.loads((p/"studio.json").read_text())

@@ -18,6 +18,7 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 - Explore representative and overlooked testimonies, similar comments, and evidence references.
 - Generate descriptive reports without a cloud account, or opt in to OllaBridge-powered specialist analysis.
 - Reopen previous research, examine the methodology, and export reports in Markdown or private JSON.
+- Optionally connect **My Channel** to view authorized channel metrics, browse uploads, and analyze a selected video's comments using read-only Google OAuth.
 
 Built for researchers, journalists, analysts, and developers working with qualitative digital conversation data. Findings are exploratory, not representative population estimates or verified factual claims.
 
@@ -76,6 +77,10 @@ See [Hugging Face Docker Space deployment](hf/DEPLOYMENT.md). Public mode serves
 5. Explore the overview, conversation atlas, specialist chapters, evidence library and methods. Download the report when ready.
 
 YouTube API data is subject to platform rules; the settings checkbox is an operator attestation, not approval. Review the [YouTube Developer Policies](https://developers.google.com/youtube/terms/developer-policies) and [derived metrics policy](https://developers.google.com/youtube/terms/derived-metrics-policy) before live collection or analysis.
+
+## My Channel — optional
+
+No Google login is required for the offline demo or public video research with a configured API key. Creators can connect their own channel in the local studio to view channel totals, recent performance and uploads, then select a video for local comment analysis. See the [one-time OAuth setup guide](docs/my-channel.md). Hosted Spaces and cross-video comment analysis are not supported by this initial integration.
 
 ## How it works
 
