@@ -55,7 +55,9 @@ def main(argv=None):
     e.add_argument("--allow-model-processing", action="store_true")
     e.add_argument("--youtube-policy-reviewed", action="store_true")
     e.add_argument("--fresh", action="store_true")
-    sub.add_parser("web", help="Launch the React research studio API and built frontend")
+    web = sub.add_parser("web", help="Open the local research studio (default command)")
+    web.add_argument("--no-browser", action="store_true", help="Start the API without opening a browser")
+    web.add_argument("--port", type=int, default=8765, help="Local port (default: 8765)")
     w = sub.add_parser("workbench", help="Open the single-video research dashboard")
     w.add_argument("--results", default="results/first-video")
     d = sub.add_parser("dashboard")
@@ -63,7 +65,8 @@ def main(argv=None):
     p = sub.add_parser("purge")
     p.add_argument("--directory", required=True)
     p.add_argument("--yes", action="store_true")
-    args = parser.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    args = parser.parse_args(argv or ["web"])
     try:
         if args.command == "pair":
             from getpass import getpass
@@ -130,7 +133,7 @@ def main(argv=None):
             return 0
         if args.command == "web":
             from .web_api import serve
-            serve()
+            serve(open_browser=not args.no_browser, port=args.port)
             return 0
         if args.command == "workbench":
             return subprocess.call([sys.executable, "-m", "streamlit", "run",

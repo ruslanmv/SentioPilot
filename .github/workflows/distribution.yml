@@ -1,0 +1,75 @@
+name: Distribution
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install build
+      - run: python scripts/build_wheel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentiopilot-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  smoke:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sentiopilot-wheel
+          path: dist
+      - run: python -c "import glob,subprocess,sys; wheels=glob.glob('dist/*.whl'); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',wheels[0]])"
+      - run: python scripts/smoke_install.py
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: sentiopilot-wheel
+          path: dist
+      - name: Verify tag matches wheel version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test -f "dist/sentiopilot-${version}-py3-none-any.whl"
+      - name: Publish tested wheel to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.whl
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.whl --verify-tag --generate-notes
+          fi
