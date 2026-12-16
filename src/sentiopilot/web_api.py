@@ -5,6 +5,7 @@ import os
 import re
 import threading
 import uuid
+import webbrowser
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from fastapi import FastAPI, HTTPException, Request
@@ -20,7 +21,7 @@ class RunInput(BaseModel):
     url: str = Field(default="", max_length=2048)
     demo: bool = False
     youtube_key: str = Field(default="", max_length=500)
-    use_ai: bool = True
+    use_ai: bool = False
     policy_reviewed: bool = False
     allow_model_processing: bool = False
     model: str = Field(default="qwen2.5:1.5b", max_length=200)
@@ -31,14 +32,40 @@ class RunInput(BaseModel):
 class PairInput(BaseModel):
     code: str = Field(max_length=32)
 
+def checkout_root():
+    """Find an editable source checkout independently of the working directory."""
+    candidate = Path(__file__).resolve().parents[2]
+    return candidate if (candidate / "pyproject.toml").is_file() and (candidate / "web").is_dir() else None
+
+
+def default_results_dir():
+    if os.environ.get("SENTIO_RESULTS"):
+        return Path(os.environ["SENTIO_RESULTS"])
+    checkout = checkout_root()
+    if checkout:
+        return checkout / "results" / "web"
+    return Path.home() / ".sentiopilot" / "results"
+
+
+def resolve_static():
+    """Prefer explicit configuration, then the wheel's bundled UI, then a source build."""
+    if os.environ.get("SENTIO_WEB_DIST"):
+        return Path(os.environ["SENTIO_WEB_DIST"]).resolve()
+    packaged = Path(__file__).resolve().with_name("web_dist")
+    if (packaged / "index.html").is_file():
+        return packaged
+    checkout = checkout_root()
+    return checkout / "web" / "dist" if checkout else packaged
+
+
 def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key=""):
     if hosted_mode not in ("local","demo","private"):
         raise ValueError("Invalid hosting mode")
     if hosted_mode=="private" and len(access_key)<24:
         raise ValueError("Private hosting requires a random access key of at least 24 characters")
-    root=Path(root or os.environ.get("SENTIO_RESULTS","results/web")).resolve()
+    root=Path(root if root is not None else default_results_dir()).resolve()
     root.mkdir(parents=True,exist_ok=True)
-    static=Path(static or os.environ.get("SENTIO_WEB_DIST","web/dist")).resolve()
+    static=Path(static if static is not None else resolve_static()).resolve()
     app=FastAPI(title="SentioPilot local API",docs_url=None,redoc_url=None,openapi_url=None)
     if hosted_mode=="local":
         app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
@@ -218,9 +245,36 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
         target=(static/path).resolve()
         if target.is_relative_to(static) and target.is_file(): return FileResponse(target)
         if (static/"index.html").is_file(): return FileResponse(static/"index.html")
-        raise HTTPException(404,"Build React with npm run build in web/, or start the Vite development server.")
+        raise HTTPException(404,"Studio files are missing. Install a packaged release or run python scripts/install.py from the source checkout.")
     return app
 
-def serve():
+def serve(open_browser=True, port=8765):
+    """Serve locally and open the browser only after successful startup."""
     import uvicorn
-    uvicorn.run(create_app(),host="127.0.0.1",port=8765,access_log=False)
+    if not 1 <= port <= 65535:
+        raise ValueError("Port must be between 1 and 65535.")
+    static = resolve_static()
+    if not (static / "index.html").is_file():
+        message = ("Studio files are missing. Install a packaged release or run "
+                   "python scripts/install.py from the source checkout.")
+        if open_browser:
+            raise RuntimeError(message)
+        print(message + " Starting API only for development.", flush=True)
+    url = f"http://127.0.0.1:{port}"
+    print(f"SentioPilot Studio: {url}", flush=True)
+
+    def launch_browser():
+        try:
+            webbrowser.open(url)
+        except (OSError, webbrowser.Error):
+            print(f"Open {url} in your browser.", flush=True)
+
+    class StudioServer(uvicorn.Server):
+        async def startup(self, sockets=None):
+            await super().startup(sockets=sockets)
+            if self.started and open_browser:
+                threading.Thread(target=launch_browser, daemon=True).start()
+
+    server = StudioServer(uvicorn.Config(create_app(static=static), host="127.0.0.1",
+                                        port=port, access_log=False))
+    server.run()
