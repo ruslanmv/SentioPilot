@@ -23,6 +23,10 @@ Built for researchers, journalists, analysts, and developers working with qualit
 
 ## Quick start
 
+![Start in three simple steps: launch SentioPilot, try the offline demo without credentials, and explore or export the research report.](docs/images/quick-start.png)
+
+**New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try offline demo (no API key)**. You do not need a YouTube key or an AI account to explore the synthetic example.
+
 ### Option A — Install a packaged release (recommended)
 
 Requires **Python 3.11 or newer**. Works with a local browser on Windows, macOS, and Linux. No Node.js, Docker, or Streamlit is required for a packaged release.
@@ -75,6 +79,12 @@ YouTube API data is subject to platform rules; the settings checkbox is an opera
 
 ## How it works
 
+![Four stages: collect authorized conversations or load the synthetic example, find themes, explore evidence with optional AI, and export a research report with limitations.](docs/images/how-it-works.png)
+
+<details>
+<summary>Technical workflow (for developers and researchers)</summary>
+
+
 ```mermaid
 flowchart LR
     A[Authorized conversation data] --> B[Collection and provenance]
@@ -87,6 +97,8 @@ flowchart LR
 ```
 
 The default lexical backend uses normalized TF-IDF and K-means, not semantic embeddings. Optional sentence-transformer embeddings support multilingual similarity; cloud embeddings and generated insights require explicit authorization. Evidence selection includes representative, high-significance, low-engagement firsthand and peripheral examples when available. Model failures produce labeled descriptive fallbacks rather than fabricated AI output.
+
+</details>
 
 ## Command-line research
 
