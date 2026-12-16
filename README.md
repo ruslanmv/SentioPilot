@@ -26,7 +26,7 @@ Built for researchers, journalists, analysts, and developers working with qualit
 
 ![Start in three simple steps: launch SentioPilot, try the offline demo without credentials, and explore or export the research report.](docs/images/quick-start.png)
 
-**New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try offline demo (no API key)**. You do not need a YouTube key or an AI account to explore the synthetic example.
+**New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try the offline demo**. You do not need a YouTube key or an AI account to explore the synthetic example.
 
 ### Option A — Install a packaged release (recommended)
 
@@ -41,7 +41,7 @@ sentiopilot
 
 Replace the example path and version with the downloaded wheel. Prefer a virtual environment or `pipx install /path/to/downloaded.whl` for an isolated installation. If the command is not on your PATH, use `python -m sentiopilot.cli`.
 
-The browser opens at **http://127.0.0.1:8765**. Select **Try offline demo (no API key)** to explore a synthetic example.
+The browser opens at **http://127.0.0.1:8765**. Select **Try the offline demo** to explore a synthetic example.
 
 Packaged wheels are built and smoke-tested by the Distribution workflow; a tagged release must be published before the wheel appears on the Releases page. If no wheel is available yet, use Option B.
 

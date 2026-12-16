@@ -150,7 +150,9 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     def clear_owner_runs():
         # Called under the job lock, with no active run.
         for rid in list(owner_runs):
-            shutil.rmtree(Path(owner_storage.name)/rid, ignore_errors=False) if (Path(owner_storage.name)/rid).exists() else None
+            path = Path(owner_storage.name)/rid
+            if path.exists():
+                shutil.rmtree(path)
             jobs.pop(rid, None)
             owner_runs.discard(rid)
 
@@ -280,8 +282,9 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                 raise HTTPException(409,"Workspace run limit reached; remove old results or restart the Space")
             if any(j["status"]=="running" for j in jobs.values()):
                 raise HTTPException(409,"A research run is already active.")
-            if owner_client is not None and not channel.connected():
-                raise HTTPException(403,"Channel connection expired.")
+            if owner_client is not None and (not channel.connected() or
+                    not hmac.compare_digest(owner_client.access_token, channel.access_token())):
+                raise HTTPException(403,"Channel connection changed or expired.")
             rid=uuid.uuid4().hex
             if owner_client is not None:
                 owner_runs.add(rid)

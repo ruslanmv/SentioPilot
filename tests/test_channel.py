@@ -68,3 +68,54 @@ class ChannelTests(unittest.TestCase):
             self.assertEqual(r.status_code,400)
             r=client.post("/api/runs",json={"owner_video":True,"url":"abcdefghijk","policy_reviewed":True},headers=h)
             self.assertEqual(r.status_code,400)
+
+    def test_overview_with_mocked_metrics(self):
+        session=ChannelSession()
+        client=Mock()
+        client.get.side_effect=[
+            {"items":[{"id":"mine","snippet":{"title":"My channel"},
+                       "statistics":{"viewCount":"120","subscriberCount":"5","videoCount":"1"},
+                       "contentDetails":{"relatedPlaylists":{"uploads":"uploads"}}}]},
+            {"items":[{"snippet":{"title":"First video"},"contentDetails":{"videoId":"abcdefghijk"}}],
+             "nextPageToken":"next"},
+        ]
+        metrics={"columnHeaders":[{"name":"views"},{"name":"estimatedMinutesWatched"}],
+                 "rows":[[20,30]]}
+        with patch.object(session,"client",return_value=client), \
+             patch.object(session,"access_token",return_value="token"), \
+             patch("sentiopilot.channel.google_json",return_value=metrics):
+            result=session.overview()
+        self.assertEqual(result["videos"][0]["id"],"abcdefghijk")
+        self.assertEqual(result["analytics"]["views"],20)
+        self.assertEqual(result["next_page"],"next")
+
+    def test_owner_run_without_api_key_and_disconnect(self):
+        import json
+        import time
+        from pathlib import Path
+        owner=Mock(access_token="token")
+        def runner(output, **kwargs):
+            self.assertIs(kwargs["client"],owner)
+            self.assertFalse(kwargs["use_ai"])
+            output.mkdir()
+            (output/"studio.json").write_text(json.dumps({"demo":False,"video_id":"abcdefghijk"}))
+            (output/"research.json").write_text("{}")
+            (output/"extended_report.json").write_text("{}")
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(ChannelSession,"connected",return_value=True), \
+             patch.object(ChannelSession,"access_token",return_value="token"), \
+             patch.object(ChannelSession,"owned_video",return_value=owner), \
+             patch.object(ChannelSession,"disconnect",return_value=True):
+            client=TestClient(create_app(root=d,runner=runner))
+            h={"X-SentioPilot":"local"}
+            started=client.post("/api/runs",json={"owner_video":True,"url":"abcdefghijk","policy_reviewed":True},headers=h)
+            self.assertEqual(started.status_code,202,started.text)
+            rid=started.json()["id"]
+            deadline=time.monotonic()+5
+            while time.monotonic()<deadline and client.get("/api/runs/"+rid).json()["status"]=="running":
+                time.sleep(.02)
+            self.assertEqual(client.get("/api/runs/"+rid).json()["status"],"complete")
+            self.assertEqual(client.get("/api/runs/"+rid+"/report").status_code,200)
+            self.assertFalse((Path(d)/rid).exists())
+            self.assertEqual(client.post("/api/channel/disconnect",json={},headers=h).status_code,200)
+            self.assertEqual(client.get("/api/runs/"+rid+"/report").status_code,404)
