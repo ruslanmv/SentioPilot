@@ -11,6 +11,27 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 
 [Download releases](https://github.com/ruslanmv/SentioPilot/releases) · [Quick start](#quick-start) · [Documentation](#documentation) · [Report an issue](https://github.com/ruslanmv/SentioPilot/issues)
 
+## A simpler research studio
+
+The redesigned studio keeps **New research**, **History**, and optional **My Channel** in one workspace. Start with a video link or the no-credentials demo; required settings appear only when needed. After analysis, open **Ask report** to explore existing themes, recommendations and matching evidence locally. The assistant uses keyword retrieval and existing report content, not generated AI answers.
+
+### Desktop studio
+
+![SentioPilot running in Chromium: new research screen, video input, offline demo and optional My Channel](docs/images/studio-desktop.png)
+
+### Research report and evidence assistant
+
+![Real synthetic demo report with research metrics, selected evidence and the local question panel](docs/images/report-desktop.png)
+
+### Mobile experience
+
+<p align="center">
+  <img src="docs/images/studio-mobile.png" alt="SentioPilot mobile home with bottom navigation" width="300">
+  <img src="docs/images/chat-mobile.png" alt="SentioPilot full-screen mobile evidence assistant" width="288">
+</p>
+
+*Actual Chromium captures from the [passing browser tests](https://github.com/ruslanmv/SentioPilot/actions/runs/49732488193), using the synthetic demo where applicable. Long captures are cropped for readability; no simulated UI or live user data.*
+
 ## What you can do
 
 - Collect accessible comments and replies from a YouTube video, subject to applicable permissions.
@@ -23,8 +44,6 @@ SentioPilot is an open-source research studio for discovering themes in digital 
 Built for researchers, journalists, analysts, and developers working with qualitative digital conversation data. Findings are exploratory, not representative population estimates or verified factual claims.
 
 ## Quick start
-
-![Start in three simple steps: launch SentioPilot, try the offline demo without credentials, and explore or export the research report.](docs/images/quick-start.png)
 
 **New to SentioPilot?** Install it using one of the options below, launch the studio, then click **Try the offline demo**. You do not need a YouTube key or an AI account to explore the synthetic example.
 
@@ -83,8 +102,6 @@ YouTube API data is subject to platform rules; the settings checkbox is an opera
 No Google login is required for the offline demo or public video research with a configured API key. Creators can connect their own channel in the local studio to view channel totals, recent performance and uploads, then select a video for local comment analysis. See the [one-time OAuth setup guide](docs/my-channel.md). Hosted Spaces and cross-video comment analysis are not supported by this initial integration.
 
 ## How it works
-
-![Four stages: collect authorized conversations or load the synthetic example, find themes, explore evidence with optional AI, and export a research report with limitations.](docs/images/how-it-works.png)
 
 <details>
 <summary>Technical workflow (for developers and researchers)</summary>

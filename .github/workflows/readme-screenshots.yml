@@ -1,0 +1,92 @@
+name: Publish verified README screenshots
+
+on:
+  push:
+    branches: [feature/premium-research-studio]
+    paths: ['.github/workflows/readme-screenshots.yml']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    if: github.repository == 'ruslanmv/SentioPilot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Retrieve genuine browser-test captures
+        uses: actions/download-artifact@v4
+        with:
+          name: studio-browser-screenshots
+          run-id: 49732488193
+          github-token: ${{ github.token }}
+          path: /tmp/sentio-captures
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install Pillow
+      - name: Replace diagrams with actual screenshots
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import re
+          captures = Path('/tmp/sentio-captures')
+          out = Path('docs/images')
+          out.mkdir(exist_ok=True, parents=True)
+          # Full-page captures are cropped to the visible interface for readability.
+          for src, dst, height in [
+              ('home-desktop.png', 'studio-desktop.png', None),
+              ('report-desktop.png', 'report-desktop.png', 1000),
+              ('home-mobile.png', 'studio-mobile.png', 844),
+              ('mobile-chat-375.png', 'chat-mobile.png', None),
+          ]:
+              with Image.open(captures / src) as image:
+                  assert image.format == 'PNG'
+                  if height:
+                      image = image.crop((0, 0, image.width, min(height, image.height)))
+                  image.save(out / dst, format='PNG', optimize=True)
+          readme = Path('README.md')
+          content = readme.read_text(encoding='utf-8')
+          content, n = re.subn(r'^!\[[^\n]*\]\(docs/images/quick-start\.png\)\n\n', '', content, flags=re.M)
+          assert n == 1, 'Expected one old quick-start diagram'
+          content, n = re.subn(r'^!\[[^\n]*\]\(docs/images/how-it-works\.png\)\n\n', '', content, flags=re.M)
+          assert n == 1, 'Expected one old workflow diagram'
+          marker = '## What you can do'
+          assert marker in content
+          gallery = """### Desktop studio
+
+          ![SentioPilot running in Chromium: new research screen, video input, offline demo and optional My Channel](docs/images/studio-desktop.png)
+
+          ### Research report and evidence assistant
+
+          ![Real synthetic demo report with research metrics, selected evidence and the local question panel](docs/images/report-desktop.png)
+
+          ### Mobile experience
+
+          <p align="center">
+            <img src="docs/images/studio-mobile.png" alt="SentioPilot mobile home with bottom navigation" width="300">
+            <img src="docs/images/chat-mobile.png" alt="SentioPilot full-screen mobile evidence assistant" width="288">
+          </p>
+
+          *Actual Chromium captures from the [passing browser tests](https://github.com/ruslanmv/SentioPilot/actions/runs/49732488193), using the synthetic demo where applicable. Long captures are cropped for readability; no simulated UI or live user data.*
+
+          """
+          import textwrap
+          gallery = textwrap.dedent(gallery)
+          content = content.replace(marker, gallery + marker, 1)
+          readme.write_text(content, encoding='utf-8')
+          for name in ('quick-start.png', 'how-it-works.png'):
+              (out / name).unlink()
+          PY
+      - name: Commit screenshots and documentation together
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/images/
+          git diff --cached --stat
+          git commit -m "docs: replace diagrams with real desktop and mobile browser screenshots"
+          git push origin HEAD:refs/heads/feature/premium-research-studio
