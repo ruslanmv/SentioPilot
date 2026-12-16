@@ -10,6 +10,9 @@ def deployment_mode(marker=None):
     if policy == "public-demo":
         # A stale or misconfigured Space variable must not enable private research.
         return "demo"
+    if policy == "private-production":
+        # A stale demo variable cannot turn a production image into a demo.
+        return "private"
     if policy != "configurable":
         raise RuntimeError("Unknown deployment policy; rebuild the Space from a staged folder")
     mode = os.getenv("SENTIO_HF_MODE", "demo").lower()
@@ -22,10 +25,10 @@ def main():
     mode = deployment_mode()
     key=os.getenv("SENTIO_ACCESS_KEY","")
     if mode=="private" and len(key)<24:
-        raise RuntimeError("Set a random SENTIO_ACCESS_KEY secret (at least 24 characters)")
+        print("Workspace setup required: configure SENTIO_ACCESS_KEY in Space secrets.", flush=True)
     # Separate demo and private paths to prevent accidental exposure after mode changes.
     root=Path(os.getenv("SENTIO_RESULTS",str(Path.home()/"results")))/mode
-    app=create_app(root=root,hosted_mode=mode,access_key=key)
+    app=create_app(root=root,hosted_mode=mode,access_key=key,allow_unconfigured_private=True)
     uvicorn.run(app,host="0.0.0.0",port=7860,workers=1,access_log=False)
 
 if __name__=="__main__":

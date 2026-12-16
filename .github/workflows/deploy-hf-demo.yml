@@ -2,14 +2,6 @@ name: Publish public Hugging Face demo
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'hf/**'
-      - 'src/**'
-      - 'web/**'
-      - 'pyproject.toml'
-      - '.github/workflows/deploy-hf-demo.yml'
 
 permissions:
   contents: read

@@ -15,13 +15,12 @@ If `HF_TOKEN` has not been configured, add it as a [repository Actions secret](h
 
 ## Use the app
 
-The private Space opens the synthetic demo without any research credentials by default. To enable live YouTube research, optionally configure the following in the Space's **Settings → Variables and secrets**. These are runtime settings, not deployment requirements.
+The private Space opens the live research workspace, not a demo. Configure the workspace access key once in the Space's **Settings → Variables and secrets**. If the key is absent or too short, a setup screen is shown and research APIs remain disabled. These are runtime settings, not GitHub deployment requirements.
 
 | Kind | Name | Value |
 |---|---|---|
-| Variable | SENTIO_HF_MODE | private |
 | Secret | SENTIO_ACCESS_KEY | A strong random key (at least 24 characters) |
-| Secret | YOUTUBE_API_KEY | Your restricted YouTube Data API v3 key |
+| Secret | YOUTUBE_API_KEY | Restricted YouTube Data API v3 key (optional server default; can be entered in Settings) |
 | Secret | OLLABRIDGE_API_KEY | Valid OllaBridge API/device token (optional if pairing in the app) |
 | Variable | OLLABRIDGE_MODEL | Authorized model ID |
 | Secret/variable | OLLABRIDGE_EMBEDDING_MODEL | Optional authorized embedding model ID |
@@ -38,11 +37,11 @@ hf auth login
 python hf/deploy.py --space ruslanmv/SentioPilot --existing-only
 ```
 
-The staging script uploads the complete Space root, not just the `hf/` folder. No local Docker build is required to deploy.
+The staging script uploads the complete Space root, not just the `hf/` folder. No local Docker build is required to deploy. The private image is locked to production mode, even if a stale SENTIO_HF_MODE=demo variable exists.
 
-## Click-to-use public demo (optional)
+## Separate demonstration (development only)
 
-A separate [public demo Space](https://huggingface.co/spaces/ruslanmv/SentioPilot-Demo) can be configured independently using the [public demo workflow](https://github.com/ruslanmv/SentioPilot/actions/workflows/deploy-hf-demo.yml) and its own `HF_DEMO_TOKEN`. This is not required for the existing private Space. Public images are locked to the synthetic-only demo.
+Local installations retain the synthetic demo for testing. The independent public demo workflow is manual-only and is not part of production deployment. Public-demo images remain locked to synthetic data; no existing remote Space is deleted.
 
 ## Data handling
 

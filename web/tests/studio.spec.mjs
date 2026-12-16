@@ -87,3 +87,30 @@ for(const width of [320,375,430]){
   await expect(page.getByRole('heading',{name:'Research history'})).toBeVisible();
  });
 }
+
+test('production workspace offers real research only',async ({page})=>{
+  await page.route('**/api/bootstrap',route=>route.fulfill({json:{mode:'private',requires_access_key:true}}));
+  await page.route('**/api/settings',route=>route.fulfill({json:{youtube_configured:false,cloud_configured:false,model:'offline'}}));
+  await page.route('**/api/history',route=>route.fulfill({json:[]}));
+  await page.goto('http://127.0.0.1:8765');
+  await page.getByLabel('Workspace access key').fill('test-access-key');
+  await page.getByRole('button',{name:'Open workspace'}).click();
+  await expect(page.getByRole('textbox',{name:'YouTube video URL'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/demo|example link/i})).toHaveCount(0);
+  await page.screenshot({path:'test-results/production-home.png'});
+  await page.getByRole('textbox',{name:'YouTube video URL'}).fill('https://www.youtube.com/watch?v=481aTyNjJwM');
+  await page.getByRole('button',{name:'Analyze',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Research settings'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
+  await page.getByRole('button',{name:'Close settings'}).click();
+  await page.getByRole('navigation',{name:'Research',exact:true}).getByRole('button',{name:'History'}).click();
+  await expect(page.getByRole('heading',{name:'No completed research yet'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
+});
+test('unconfigured production displays setup rather than demo',async ({page})=>{
+  await page.route('**/api/bootstrap',route=>route.fulfill({json:{mode:'private',requires_access_key:true,configuration_required:true}}));
+  await page.goto('http://127.0.0.1:8765');
+  await expect(page.getByRole('heading',{name:'Workspace setup'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
+  await expect(page.getByRole('textbox',{name:'YouTube video URL'})).toHaveCount(0);
+});

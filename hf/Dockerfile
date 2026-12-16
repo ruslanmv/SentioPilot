@@ -9,7 +9,7 @@ RUN npm run build
 FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     HOME=/home/user PATH=/home/user/.local/bin:$PATH \
-    SENTIO_HF_MODE=demo SENTIO_WEB_DIST=/app/web/dist \
+    SENTIO_HF_MODE=private SENTIO_WEB_DIST=/app/web/dist \
     OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 RUN useradd -m -u 1000 user
 WORKDIR /app

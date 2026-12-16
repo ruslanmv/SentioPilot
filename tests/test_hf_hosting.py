@@ -45,6 +45,34 @@ class HostingTests(unittest.TestCase):
                 self.assertEqual(module.deployment_mode(marker), "demo")
                 marker.write_text("configurable\n")
                 self.assertEqual(module.deployment_mode(marker), "private")
+                marker.write_text("private-production\n")
+                with patch.dict("os.environ", {"SENTIO_HF_MODE":"demo"}):
+                    self.assertEqual(module.deployment_mode(marker), "private")
                 marker.write_text("invalid\n")
                 with self.assertRaises(RuntimeError):
                     module.deployment_mode(marker)
+
+    def test_production_no_synthetic_runs_or_history(self):
+        import json
+        from pathlib import Path
+        key = "test-only-key-not-a-real-secret"
+        headers = {"X-Sentio-Access": key, "X-SentioPilot": "local"}
+        with tempfile.TemporaryDirectory() as d:
+            old = Path(d)/("a"*32)
+            old.mkdir()
+            (old/"studio.json").write_text(json.dumps({"demo":True,"video_id":"synthetic"}))
+            (old/"research.json").write_text("{}")
+            (old/"extended_report.json").write_text("{}")
+            client = TestClient(create_app(root=d, hosted_mode="private", access_key=key))
+            self.assertEqual(client.post("/api/runs", headers=headers, json={"demo":True}).status_code,403)
+            self.assertEqual(client.get("/api/history",headers=headers).json(),[])
+            for suffix in ("","/report","/download"):
+                self.assertEqual(client.get("/api/runs/"+old.name+suffix,headers=headers).status_code,404)
+
+    def test_unconfigured_production_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            client=TestClient(create_app(root=d,hosted_mode="private",allow_unconfigured_private=True))
+            self.assertTrue(client.get("/api/bootstrap").json()["configuration_required"])
+            for path in ("settings","history","health","models"):
+                self.assertEqual(client.get("/api/"+path).status_code,503)
+            self.assertEqual(client.post("/api/runs",headers={"X-SentioPilot":"local"},json={"demo":True}).status_code,503)
