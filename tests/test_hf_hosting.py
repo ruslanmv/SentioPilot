@@ -23,6 +23,9 @@ class HostingTests(unittest.TestCase):
             for path in ["settings","models","history","runs/"+"a"*32,"runs/"+"a"*32+"/report","runs/"+"a"*32+"/download"]:
                 self.assertEqual(client.get("/api/"+path).status_code,401)
             self.assertEqual(client.post("/api/pair",json={"code":"ABCD1234"},headers={"X-SentioPilot":"local"}).status_code,401)
+            # Private readiness must authenticate too; a 401 is not a startup failure.
+            self.assertEqual(client.get("/api/health").status_code,401)
+            self.assertEqual(client.get("/api/health",headers={"X-Sentio-Access":key}).json(),{"status":"ok"})
             self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key}).status_code,200)
             self.assertEqual(client.get("/api/history",headers={"X-Sentio-Access":key}).status_code,200)
             self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key,"Sec-Fetch-Site":"cross-site"}).status_code,403)
