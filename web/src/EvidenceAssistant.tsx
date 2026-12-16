@@ -11,7 +11,7 @@ export function localAnswer(report:Report,question:string):Answer{
  const byId=new Map(evidence.map(e=>[e.id,e]));
  if(/^(what are |show |summarize )?(the )?(main |key |top )?themes[?.!]*$/.test(q)||q==='what are the main themes?'){
   const clusters=[...report.research.clusters].sort((a,b)=>b.count-a.count).slice(0,5);
-  return {text:clusters.length?'Largest themes in this collected sample:\n'+clusters.map(c=>c.insight.title+' — '+c.count+' comments ('+(c.share*100).toFixed(1)+'%)').join('\n')+'\nThese are descriptive clusters, not population estimates.':'No themes were found.',refs:clusters.flatMap(c=>c.evidence.map(e=>byId.get(e.id)).filter((e):e is Evidence=>Boolean(e))).slice(0,4)};
+  return {text:clusters.length?'Largest themes in this collected sample:\n'+clusters.map(c=>c.insight.title+' — '+c.count+' comments ('+(c.share*100).toFixed(1)+'%)').join('\n')+'\nThese are descriptive clusters, not population estimates.':'No themes were found.',refs:[...new Set(clusters.flatMap(c=>c.evidence.map(e=>e.id)))].map(id=>byId.get(id)).filter((e):e is Evidence=>Boolean(e)).slice(0,4)};
  }
  if(/^(what are (the )?)?(research )?limitations[?.!]*$/.test(q)||q==='what are the limitations?'){
   return {text:report.extended.limitations.join('\n')||'Review the Methods tab for the research limitations.',refs:[]};

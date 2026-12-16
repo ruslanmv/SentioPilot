@@ -39,6 +39,42 @@ jobs:
       - run: npm run build
         working-directory: web
 
+  browser-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install -e .
+      - run: npm install --no-save @playwright/test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Start local studio
+        env:
+          YOUTUBE_API_KEY: ""
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "2"
+        run: |
+          sentiopilot web --no-browser > /tmp/studio.log 2>&1 &
+          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8765/api/health
+      - run: npx playwright test tests/studio.spec.mjs --workers=1 --timeout=120000
+        working-directory: web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-browser-screenshots
+          path: web/test-results/
+          if-no-files-found: ignore
+      - if: always()
+        run: cat /tmp/studio.log || true
+
   docker-space:
     runs-on: ubuntu-latest
     steps:
