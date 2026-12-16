@@ -26,3 +26,22 @@ class HostingTests(unittest.TestCase):
             self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key}).status_code,200)
             self.assertEqual(client.get("/api/history",headers={"X-Sentio-Access":key}).status_code,200)
             self.assertEqual(client.get("/api/settings",headers={"X-Sentio-Access":key,"Sec-Fetch-Site":"cross-site"}).status_code,403)
+
+    def test_public_image_cannot_enable_private_mode(self):
+        import importlib.util
+        from pathlib import Path
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location(
+            "hf_start", Path(__file__).resolve().parents[1]/"hf"/"hf_start.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as d:
+            marker = Path(d)/"deployment-mode.txt"
+            marker.write_text("public-demo\n")
+            with patch.dict("os.environ", {"SENTIO_HF_MODE":"private"}):
+                self.assertEqual(module.deployment_mode(marker), "demo")
+                marker.write_text("configurable\n")
+                self.assertEqual(module.deployment_mode(marker), "private")
+                marker.write_text("invalid\n")
+                with self.assertRaises(RuntimeError):
+                    module.deployment_mode(marker)
