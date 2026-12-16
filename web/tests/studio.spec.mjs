@@ -44,3 +44,46 @@ test('public demo exposes no channel connection or settings',async ({page})=>{
   await expect(page.getByRole('button',{name:/My Channel/})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Settings',exact:true})).toHaveCount(0);
 });
+
+for(const width of [320,375,430]){
+ test('mobile '+width+'px: thumb navigation, input and report chat',async ({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.goto('http://127.0.0.1:8765');
+  const nav=page.getByRole('navigation',{name:'Research',exact:true});
+  await expect(nav).toBeVisible();
+  expect(await nav.evaluate(el=>getComputedStyle(el).position)).toBe('fixed');
+  const input=page.getByRole('textbox',{name:'YouTube video URL'});
+  await expect(input).toBeVisible();
+  expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await input.fill('https://www.youtube.com/watch?v=481aTyNjJwM');
+  const analyze=page.getByRole('button',{name:'Analyze',exact:true});
+  expect((await analyze.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await analyze.click();
+  await expect(page.getByRole('dialog',{name:'Research settings'})).toBeVisible();
+  await page.getByRole('button',{name:'Close settings'}).click();
+  await page.getByRole('button',{name:'Try the offline demo'}).click();
+  await expect(page.getByRole('heading',{name:'Conversation insights'})).toBeVisible({timeout:90000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.getByRole('button',{name:'Ask report',exact:true}).click();
+  const assistant=page.getByRole('dialog',{name:'Ask your report'});
+  await expect(assistant).toBeVisible();
+  expect((await assistant.boundingBox()).width).toBeGreaterThanOrEqual(width-1);
+  await assistant.getByRole('button',{name:'What are the main themes?'}).click();
+  await expect(assistant.getByText('Largest themes in this collected sample:',{exact:false})).toBeVisible();
+  await page.screenshot({path:'test-results/mobile-chat-'+width+'.png'});
+  await assistant.getByRole('button',{name:'Close assistant'}).click();
+  await expect(assistant).toHaveCount(0);
+  await page.getByRole('button',{name:'Ask report',exact:true}).click();
+  await expect(assistant.getByText('Largest themes in this collected sample:',{exact:false})).toBeVisible();
+  const citation=assistant.getByRole('button',{name:/View evidence/}).first();
+  if(await citation.count()){
+   await citation.click();
+   await expect(page.getByRole('heading',{name:'Evidence library'})).toBeVisible();
+   await expect(assistant).toHaveCount(0);
+  }else await assistant.getByRole('button',{name:'Close assistant'}).click();
+  await page.screenshot({path:'test-results/mobile-report-'+width+'.png',fullPage:true});
+  await nav.getByRole('button',{name:'History',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Research history'})).toBeVisible();
+ });
+}

@@ -11,10 +11,11 @@ export default function Workspace({children,mode,page,busy,history,activeRun,onH
   <button className="workspaceBrand" onClick={onHome} disabled={busy} aria-label="SentioPilot home"><span className="mark"><Waypoints size={21}/></span><span>SentioPilot<small>RESEARCH STUDIO</small></span></button>
   <button className="primary newResearch" onClick={onHome} disabled={busy}><Plus size={19}/> New research</button>
   <div className="navLabel">WORKSPACE</div>
-  <nav className="sideNav" aria-label="Research">
+  <nav className="sideNav mainNav" aria-label="Research">
    <button className={page==='home'?'current':''} aria-current={page==='home'?'page':undefined} onClick={onHome} disabled={busy}><House size={18}/><span>Home</span></button>
    <button className={page==='history'?'current':''} aria-current={page==='history'?'page':undefined} onClick={onHistory} disabled={busy}><History size={18}/><span>History</span></button>
    {mode==='local'&&<button className={page==='channel'?'current':''} aria-current={page==='channel'?'page':undefined} onClick={onChannel} disabled={busy}><Users size={18}/><span>My Channel</span><small>Optional</small></button>}
+   {mode!=='demo'&&<button className="mobileSettings" onClick={onSettings}><Settings2 size={20}/><span>Settings</span></button>}
   </nav>
   <div className="navLabel recentLabel">RECENT RESEARCH</div>
   <div className="recentNav">{history.slice(0,5).map(h=><button key={h.id} className={h.id===activeRun&&page==='report'?'current':''} onClick={()=>onOpen(h.id)} disabled={busy} title={h.demo?'Synthetic example':h.video_id||'Saved research'}><FileText size={16}/><span>{h.demo?'Synthetic example':h.video_id||'Saved research'}</span></button>)}{!history.length&&<p>No research yet.</p>}{history.length>5&&<button onClick={onHistory} disabled={busy}><Clock3 size={16}/> View all research <ArrowRight size={14}/></button>}</div>

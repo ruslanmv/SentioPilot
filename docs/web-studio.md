@@ -28,3 +28,7 @@ The frontend uses a reduced-motion preference, responsive layout and keyboard-fo
 - **Report:** compact metrics, tabs for Overview, Themes, Report, Comments & evidence, and Methods; export remains available.
 - **Ask report:** optional local evidence assistant. It summarizes existing cluster counts or recommendations and retrieves up to five evidence records by exact keyword overlap. It rechecks report access on each question, does not call an AI model, and does not search the full comment corpus. Evidence links jump to the selected record. Chat is held in the current report view only. It does not interpret unsupported questions or invent findings.
 - **Settings:** YouTube API access, optional cloud AI, and advanced analysis parameters remain separate from the main workflow. No Google connection is required for public video research with an API key or the synthetic demo.
+
+## Mobile layout
+
+On narrow screens the studio uses a thumb-friendly bottom navigation bar, a stacked video input and analysis button, a full-screen report assistant, and touch-friendly settings and channel controls. The chat keeps the current report conversation when closed; selecting a citation closes the mobile chat and jumps to the evidence record. Screen safe areas and reduced-motion preferences are respected. This is a responsive browser experience, not a native Android or iOS application. A locally hosted studio remains bound to loopback; a phone needs its own supported runtime or an appropriately secured hosted deployment, not an exposed desktop server.
