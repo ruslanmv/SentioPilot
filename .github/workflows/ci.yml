@@ -14,8 +14,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e '.[dashboard,web]' httpx
@@ -30,8 +30,8 @@ jobs:
   react:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: npm install
@@ -42,11 +42,11 @@ jobs:
   browser-studio:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: python -m pip install -e .
@@ -63,11 +63,11 @@ jobs:
           OPENBLAS_NUM_THREADS: "2"
         run: |
           sentiopilot web --no-browser > /tmp/studio.log 2>&1 &
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8765/api/health
+          python scripts/smoke_hosted.py --base-url http://127.0.0.1:8765 --ready-only
       - run: npx playwright test tests/studio.spec.mjs --workers=1 --timeout=120000
         working-directory: web
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: studio-browser-screenshots
           path: web/test-results/
@@ -78,13 +78,18 @@ jobs:
   docker-space:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python hf/prepare.py --output /tmp/sentiopilot-space
       - run: docker build -t sentiopilot-hf /tmp/sentiopilot-space
-      - run: |
-          docker run -d --name sentio -p 7860:7860 sentiopilot-hf
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:7860/api/health
-          curl -fsS http://127.0.0.1:7860/ | grep SentioPilot
-          curl -fsS http://127.0.0.1:7860/api/bootstrap | grep demo
-      - if: always()
-        run: docker logs sentio || true
+      - name: Start public demo container
+        run: docker run -d --name sentio -p 127.0.0.1:7860:7860 sentiopilot-hf
+      - name: Verify startup, assets, public-mode restrictions and offline research
+        run: python scripts/smoke_hosted.py --base-url http://127.0.0.1:7860
+      - name: Container diagnostics
+        if: always()
+        run: |
+          docker inspect --format '{{json .State}}' sentio || true
+          docker logs sentio || true
+      - name: Remove test container
+        if: always()
+        run: docker rm -f sentio || true
