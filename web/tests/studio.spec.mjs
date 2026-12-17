@@ -124,3 +124,25 @@ test('Hugging Face private workspace opens without a second password',async ({pa
   await expect(page.getByLabel('Workspace access key')).toHaveCount(0);
   await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
 });
+
+test('public landing and personal workspace onboarding',async ({page})=>{
+  await page.route('**/api/bootstrap',route=>route.fulfill({json:{mode:'private',requires_access_key:false,public_accounts:true,signed_in:false,login_available:true}}));
+  await page.goto('http://127.0.0.1:8765');
+  await expect(page.getByRole('link',{name:/Continue with Hugging Face/})).toBeVisible();
+  await expect(page.getByRole('textbox',{name:'Workspace access key'})).toHaveCount(0);
+  await page.screenshot({path:'test-results/public-landing.png'});
+  await page.unroute('**/api/bootstrap');
+  await page.route('**/api/bootstrap',route=>route.fulfill({json:{mode:'private',requires_access_key:false,public_accounts:true,signed_in:true,username:'researcher',login_available:true}}));
+  await page.route('**/api/settings',route=>route.fulfill({json:{youtube_configured:false,cloud_configured:false,model:'offline'}}));
+  await page.route('**/api/history',route=>route.fulfill({json:[]}));
+  await page.route('**/api/pair',route=>route.fulfill({json:{paired:true,models:['personal-model']}}));
+  await page.reload();
+  await page.getByRole('textbox',{name:'YouTube video URL'}).fill('https://www.youtube.com/watch?v=481aTyNjJwM');
+  await page.getByRole('button',{name:'Analyze',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'Research settings'})).toBeVisible();
+  await page.getByLabel('Use AI to develop deeper insights and specialist chapters.').check();
+  await page.getByLabel('Device pairing code').fill('ABCDEFGH');
+  await page.getByRole('button',{name:'Connect OllaBridge',exact:true}).click();
+  await expect(page.getByLabel('AI model')).toHaveValue('personal-model');
+  await page.screenshot({path:'test-results/public-pairing.png'});
+});

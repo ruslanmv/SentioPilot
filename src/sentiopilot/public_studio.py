@@ -1,4 +1,6 @@
 """Opt-in public beta: HF OAuth, bounded, isolated, temporary browser sessions."""
+import asyncio
+from contextlib import asynccontextmanager, suppress
 import base64
 import hashlib
 import hmac
@@ -48,7 +50,6 @@ def create_public_app(static=None, runner=run_studio, *, secure_cookie=True):
     configured=bool(client_id and re.fullmatch(r"[a-z0-9-]+\.hf\.space",host))
     origin="https://"+host
     redirect=origin+"/auth/callback"
-    app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
     lock=threading.RLock()
     pending={}
     sessions={}
@@ -69,6 +70,21 @@ def create_public_app(static=None, runner=run_studio, *, secure_cookie=True):
                 sessions.pop(sid)
                 item["temp"].cleanup()
 
+    @asynccontextmanager
+    async def lifespan(_app):
+        async def reap():
+            while True:
+                await asyncio.sleep(30)
+                with lock: cleanup()
+        task=asyncio.create_task(reap())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError): await task
+
+    app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
+
     def current(request):
         item=sessions.get(request.cookies.get(COOKIE,""))
         return item if item and item["expires"]>time.monotonic() else None
@@ -80,7 +96,13 @@ def create_public_app(static=None, runner=run_studio, *, secure_cookie=True):
         def __init__(self, inner): self.inner=inner
         async def __call__(self,scope,receive,send):
             if scope["type"]!="http" or not scope["path"].startswith("/api/"):
-                return await self.inner(scope,receive,send)
+                async def safe_send(message):
+                    if message["type"]=="http.response.start":
+                        message["headers"]=list(message.get("headers",[]))+[(b"referrer-policy",b"no-referrer"),(b"x-content-type-options",b"nosniff")]
+                        if scope.get("path","").startswith("/auth/"):
+                            message["headers"].append((b"cache-control",b"no-store"))
+                    await send(message)
+                return await self.inner(scope,receive,safe_send)
             request=Incoming(scope,receive)
             path=scope["path"]
             if request.headers.get("sec-fetch-site")=="cross-site":
@@ -102,6 +124,15 @@ def create_public_app(static=None, runner=run_studio, *, secure_cookie=True):
                     cleanup()
                     response=reply({"signed_out":True})
                     response.delete_cookie(COOKIE,path="/",secure=secure_cookie,httponly=True,samesite="lax")
+                elif path in ("/api/pair","/api/models","/api/runs") and (path!="/api/runs" or request.method=="POST"):
+                    now=time.monotonic()
+                    calls=item["calls"]
+                    calls[:]=[t for t in calls if now-t<60]
+                    if len(calls)>=8:
+                        response=reply({"detail":"Too many requests. Try again in a minute."},429)
+                    else:
+                        calls.append(now)
+                        item["active"]+=1
                 else:
                     item["active"]+=1
             if response is not None:
@@ -151,7 +182,7 @@ def create_public_app(static=None, runner=run_studio, *, secure_cookie=True):
                 return RedirectResponse("/?login=busy",status_code=303)
             temp=tempfile.TemporaryDirectory(prefix="sentio-user-")
             sid=secrets.token_urlsafe(32)
-            sessions[sid]={"name":name,"expires":time.monotonic()+TTL,"active":0,"temp":temp,
+            sessions[sid]={"name":name,"expires":time.monotonic()+TTL,"active":0,"calls":[],"temp":temp,
                            "app":create_app(root=temp.name,static=static,runner=limited_runner,
                                             hosted_mode="private",trusted_private_proxy=True,isolated_session=True)}
         response=RedirectResponse("/",status_code=303)

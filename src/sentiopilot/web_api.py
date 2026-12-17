@@ -83,7 +83,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     jobs={}
     session_token = ""
     def cloud_key():
-        return session_token if isolated_session else (os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE))
+        return session_token if isolated_session else (session_token or os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE))
     app.state.has_active_run = lambda: any(j["status"]=="running" for j in list(jobs.values()))
     channel = ChannelSession()
     owner_storage = tempfile.TemporaryDirectory(prefix="sentiopilot-channel-") if hosted_mode == "local" else None
@@ -239,10 +239,9 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             # Verify the exact paired credential before advertising a connection.
             models_result=OllaBridge(base=base,key=token,timeout=20).models()
             models=[m["id"] for m in models_result.get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)]
-            if isolated_session:
-                session_token=token
-            else:
+            if not isolated_session:
                 save_token(base,token)
+            session_token=token
             return {"paired":True,"models":models}
         except (RuntimeError,ValueError,OSError) as exc:
             raise HTTPException(400,str(exc)) from None
@@ -317,6 +316,8 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                                 return {"id":p.name}
                         except (OSError,ValueError): pass
                 if len(jobs)>=3: raise HTTPException(503,"Demo retry limit reached; restart the Space")
+            if isolated_session and len(jobs)>=5:
+                raise HTTPException(409,"This session has reached its five-run limit. Export your reports before signing out.")
             if hosted_mode=="private" and sum(p.is_dir() for p in root.iterdir())>=(5 if isolated_session else 50):
                 raise HTTPException(409,"Workspace run limit reached; remove old results or restart the Space")
             if any(j["status"]=="running" for j in jobs.values()):
