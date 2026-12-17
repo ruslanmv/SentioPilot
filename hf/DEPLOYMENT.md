@@ -15,17 +15,17 @@ If `HF_TOKEN` has not been configured, add it as a [repository Actions secret](h
 
 ## Use the app
 
-The private Space opens the live research workspace, not a demo. Configure the workspace access key once in the Space's **Settings → Variables and secrets**. If the key is absent or too short, a setup screen is shown and research APIs remain disabled. These are runtime settings, not GitHub deployment requirements.
+The existing private ruslanmv/SentioPilot Space opens the research workspace directly after Hugging Face sign-in. No SENTIO_ACCESS_KEY is required for this deployment. The upload verifies private visibility and embeds a marker tied to the reserved Space identity. **Keep the Space Private, not Protected or Public:** Hugging Face is the access boundary; changing visibility can expose data. The marker is not a live visibility monitor. Ordinary Docker builds and other Spaces retain the application access key and fail closed if it is missing. Configure research credentials below only as needed.
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | SENTIO_ACCESS_KEY | A strong random key (at least 24 characters) |
+| Secret | SENTIO_ACCESS_KEY | Required only for other private Docker deployments (at least 24 characters) |
 | Secret | YOUTUBE_API_KEY | Restricted YouTube Data API v3 key (optional server default; can be entered in Settings) |
 | Secret | OLLABRIDGE_API_KEY | Valid OllaBridge API/device token (optional if pairing in the app) |
 | Variable | OLLABRIDGE_MODEL | Authorized model ID |
 | Secret/variable | OLLABRIDGE_EMBEDDING_MODEL | Optional authorized embedding model ID |
 
-Generate an access key locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Enter it on the Space login page; do not put it in the repository. Open the Space App tab, unlock the private workspace, complete the permissions in Settings and analyze a URL. OllaBridge device pairing and model discovery are also supported in private mode. Credentials remain server-side or in browser memory, never in the frontend build.
+Open the existing private Space App tab, complete the permissions in Settings and analyze a URL. For other private deployments, generate an access key locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and unlock the workspace. OllaBridge device pairing and model discovery are also supported in private mode. Credentials remain server-side or in browser memory, never in the frontend build.
 
 ## Manual deployment (optional)
 
@@ -45,7 +45,7 @@ Local installations retain the synthetic demo for testing. The independent publi
 
 ## Data handling
 
-Keep live research in the private Space. The current server is a single shared workspace for trusted collaborators, not multi-tenant SaaS. Private research APIs require an access key. Storage is ephemeral by default; review retention and deletion obligations before using live data. My Channel OAuth remains local-only. See [privacy and governance](../docs/privacy.md) in the GitHub repository.
+Keep live research in the private Space. The current server is a single shared workspace for trusted collaborators, not multi-tenant SaaS. Private research APIs rely on Hugging Face access controls in the designated private Space or an application access key elsewhere. Keep the designated Space private throughout its lifetime; do not publish or expose its running app. Storage is ephemeral by default; review retention and deletion obligations before using live data. My Channel OAuth remains local-only. See [privacy and governance](../docs/privacy.md) in the GitHub repository.
 
 For remote build errors, inspect the Space's build and container logs. A verified upload does not prove that the remote app has started.
 

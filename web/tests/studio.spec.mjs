@@ -114,3 +114,13 @@ test('unconfigured production displays setup rather than demo',async ({page})=>{
   await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
   await expect(page.getByRole('textbox',{name:'YouTube video URL'})).toHaveCount(0);
 });
+
+test('Hugging Face private workspace opens without a second password',async ({page})=>{
+  await page.route('**/api/bootstrap',route=>route.fulfill({json:{mode:'private',requires_access_key:false}}));
+  await page.route('**/api/settings',route=>route.fulfill({json:{youtube_configured:false,cloud_configured:false,model:'offline'}}));
+  await page.route('**/api/history',route=>route.fulfill({json:[]}));
+  await page.goto('http://127.0.0.1:8765');
+  await expect(page.getByRole('textbox',{name:'YouTube video URL'})).toBeVisible();
+  await expect(page.getByLabel('Workspace access key')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:/demo/i})).toHaveCount(0);
+});

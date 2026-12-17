@@ -62,10 +62,13 @@ def resolve_static():
     return checkout / "web" / "dist" if checkout else packaged
 
 
-def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key="", *, allow_unconfigured_private=False):
+def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key="", *, allow_unconfigured_private=False, trusted_private_proxy=False):
     if hosted_mode not in ("local","demo","private"):
         raise ValueError("Invalid hosting mode")
-    configuration_required = hosted_mode=="private" and len(access_key)<24
+    if trusted_private_proxy and hosted_mode != "private":
+        raise ValueError("Trusted proxy access is only for private hosting")
+    requires_access_key = hosted_mode == "private" and not trusted_private_proxy
+    configuration_required = requires_access_key and len(access_key)<24
     if configuration_required and not allow_unconfigured_private:
         raise ValueError("Private hosting requires a random access key of at least 24 characters")
     root=Path(root if root is not None else default_results_dir()).resolve()
@@ -84,7 +87,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
         if request.url.path.startswith("/api/"):
             if configuration_required and request.url.path!="/api/bootstrap":
                 return JSONResponse({"detail":"Workspace configuration required"},status_code=503,headers={"Cache-Control":"no-store"})
-            if hosted_mode=="private" and request.url.path!="/api/bootstrap" and not hmac.compare_digest(request.headers.get("x-sentio-access","").encode(),access_key.encode()):
+            if requires_access_key and request.url.path!="/api/bootstrap" and not hmac.compare_digest(request.headers.get("x-sentio-access","").encode(),access_key.encode()):
                 return JSONResponse({"detail":"Private workspace access key required"},status_code=401,headers={"Cache-Control":"no-store"})
             if request.headers.get("sec-fetch-site")=="cross-site":
                 return JSONResponse({"detail":"Cross-site requests denied"},status_code=403)
@@ -128,7 +131,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
 
     @app.get("/api/bootstrap")
     def bootstrap():
-        result = {"mode":hosted_mode,"requires_access_key":hosted_mode=="private"}
+        result = {"mode":hosted_mode,"requires_access_key":requires_access_key}
         if configuration_required:
             result["configuration_required"] = True
         return result

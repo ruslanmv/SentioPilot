@@ -20,13 +20,17 @@ def deploy(api, space, *, public_demo=False, existing_only=False):
     info = api.repo_info(space, repo_type="space")
     if public_demo and info.private:
         raise ValueError("Refusing to overwrite a private Space with a public demo.")
-    if not public_demo and not info.private:
+    if not public_demo and (not info.private or getattr(info, "visibility", None) not in (None, "private")):
         raise ValueError("Existing Space is not private. Change visibility before deploying private research.")
     sdk = getattr(info, "sdk", None)
     if sdk and sdk != "docker":
         raise ValueError("The target Space must use the Docker SDK.")
     with tempfile.TemporaryDirectory() as tmp:
         prepare(tmp, public_demo=public_demo)
+        # Delegate access only for the existing verified private Space. The marker
+        # contains no token; copies and ordinary Docker builds retain key auth.
+        if not public_demo and space == "ruslanmv/SentioPilot":
+            (Path(tmp)/"deployment-mode.txt").write_text("hf-private:ruslanmv/SentioPilot\n", encoding="utf-8")
         missing = {name for name in REQUIRED_FILES if not (Path(tmp)/name).is_file()}
         if missing:
             raise RuntimeError("Incomplete staged Space: " + ", ".join(sorted(missing)))
