@@ -7,7 +7,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 HF=ROOT/"hf"
 
-def prepare(destination, *, public_demo=False):
+def prepare(destination, *, public_demo=False, public_accounts=False):
+    if public_demo and public_accounts:
+        raise ValueError("Choose only one public mode")
     destination=Path(destination).resolve()
     if destination==ROOT or ROOT.is_relative_to(destination) or destination.is_relative_to(ROOT/"src") or destination.is_relative_to(ROOT/"web") or destination.is_relative_to(HF):
         raise ValueError("Choose a separate staging directory (e.g. /tmp/sentiopilot-space)")
@@ -32,7 +34,11 @@ def prepare(destination, *, public_demo=False):
         shutil.copy2(HF/name,destination/name)
     # The generated marker is part of the image, not a mutable Space variable.
     (destination/"deployment-mode.txt").write_text(
-        "public-demo\n" if public_demo else "private-production\n", encoding="utf-8")
+        "public-accounts\n" if public_accounts else ("public-demo\n" if public_demo else "private-production\n"), encoding="utf-8")
+    if public_accounts:
+        readme=destination/"README.md"
+        text=readme.read_text(encoding="utf-8").split("\n---\n",1)[0]
+        readme.write_text(text+"\nhf_oauth: true\nhf_oauth_expiration_minutes: 60\n---\n\n# SentioPilot — public research beta\n\nBrowse without an account. Sign in with Hugging Face to start a temporary personal workspace, add your own authorized YouTube API key and optionally pair OllaBridge. Sessions and reports are temporary; export before signing out.\n",encoding="utf-8")
     if public_demo:
         readme = destination / "README.md"
         text = readme.read_text(encoding="utf-8").split("\n---\n", 1)[0]

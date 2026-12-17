@@ -62,11 +62,13 @@ def resolve_static():
     return checkout / "web" / "dist" if checkout else packaged
 
 
-def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key="", *, allow_unconfigured_private=False, trusted_private_proxy=False):
+def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", access_key="", *, allow_unconfigured_private=False, trusted_private_proxy=False, isolated_session=False):
     if hosted_mode not in ("local","demo","private"):
         raise ValueError("Invalid hosting mode")
     if trusted_private_proxy and hosted_mode != "private":
         raise ValueError("Trusted proxy access is only for private hosting")
+    if isolated_session and not (hosted_mode=="private" and trusted_private_proxy):
+        raise ValueError("Isolated sessions require an authenticated private dispatcher")
     requires_access_key = hosted_mode == "private" and not trusted_private_proxy
     configuration_required = requires_access_key and len(access_key)<24
     if configuration_required and not allow_unconfigured_private:
@@ -79,6 +81,10 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
         app.add_middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])
     lock=threading.Lock()
     jobs={}
+    session_token = ""
+    def cloud_key():
+        return session_token if isolated_session else (os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE))
+    app.state.has_active_run = lambda: any(j["status"]=="running" for j in list(jobs.values()))
     channel = ChannelSession()
     owner_storage = tempfile.TemporaryDirectory(prefix="sentiopilot-channel-") if hosted_mode == "local" else None
     owner_runs = set()
@@ -144,8 +150,8 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
     def settings():
         if hosted_mode=="demo":
             return {"youtube_configured":False,"cloud_configured":False,"model":"offline","server":DEFAULT_BASE}
-        return {"youtube_configured":bool(os.getenv("YOUTUBE_API_KEY")),
-                "cloud_configured":bool(os.getenv("OLLABRIDGE_API_KEY") or load_token(DEFAULT_BASE)),
+        return {"youtube_configured":not isolated_session and bool(os.getenv("YOUTUBE_API_KEY")),
+                "cloud_configured":bool(cloud_key()),
                 "model":os.getenv("OLLABRIDGE_MODEL","qwen2.5:1.5b"),"server":DEFAULT_BASE}
 
     def local_channel():
@@ -226,19 +232,40 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
 
     @app.post("/api/pair")
     def connect(body:PairInput):
+        nonlocal session_token
         if hosted_mode=="demo": raise HTTPException(403,"Pairing is disabled in public demo mode")
         try:
             base,token=pair(body.code,DEFAULT_BASE)
-            save_token(base,token)
-            return {"paired":True}
+            # Verify the exact paired credential before advertising a connection.
+            models_result=OllaBridge(base=base,key=token,timeout=20).models()
+            models=[m["id"] for m in models_result.get("data",[]) if isinstance(m,dict) and isinstance(m.get("id"),str)]
+            if isolated_session:
+                session_token=token
+            else:
+                save_token(base,token)
+            return {"paired":True,"models":models}
         except (RuntimeError,ValueError,OSError) as exc:
             raise HTTPException(400,str(exc)) from None
+
+    @app.post("/api/unpair")
+    def disconnect_bridge():
+        nonlocal session_token
+        if not isolated_session:
+            raise HTTPException(403,"Disconnect is available in personal sessions")
+        with lock:
+            if app.state.has_active_run():
+                raise HTTPException(409,"Finish the current run first.")
+            session_token=""
+        return {"disconnected":True}
 
     @app.get("/api/models")
     def models():
         if hosted_mode=="demo": raise HTTPException(403,"Model discovery is disabled in public demo mode")
+        token=cloud_key()
+        if not token:
+            raise HTTPException(400,"Connect OllaBridge first using a fresh pairing code.")
         try:
-            return {"models":[m["id"] for m in OllaBridge(base=DEFAULT_BASE).models().get("data",[])]}
+            return {"models":[m["id"] for m in OllaBridge(base=DEFAULT_BASE,key=token,timeout=20).models().get("data",[])]}
         except (RuntimeError,ValueError,KeyError):
             raise HTTPException(502,"Could not discover authorized OllaBridge models") from None
 
@@ -253,7 +280,11 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             raise HTTPException(400,"Invalid research settings")
         cloud=None
         owner_client=None
-        key=body.youtube_key or os.getenv("YOUTUBE_API_KEY","")
+        key=body.youtube_key or ("" if isolated_session else os.getenv("YOUTUBE_API_KEY",""))
+        if isolated_session:
+            if body.backend!="lexical":
+                raise HTTPException(400,"Personal sessions currently support standard similarity analysis only.")
+            body.max_comments=min(body.max_comments or 500,500)
         ai=body.use_ai and not body.demo
         if not body.demo:
             try: video_id(body.url.strip())
@@ -272,7 +303,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
             if body.backend=="cloud" and not ai: raise HTTPException(400,"Cloud embeddings require AI mode.")
             if ai:
                 if not body.allow_model_processing: raise HTTPException(400,"Confirm permission for AI evidence processing.")
-                cloud=OllaBridge(base=DEFAULT_BASE,model=body.model)
+                cloud=OllaBridge(base=DEFAULT_BASE,model=body.model,key=cloud_key() or "")
                 if not cloud.key: raise HTTPException(400,"Pair OllaBridge in Settings first.")
         with lock:
             if hosted_mode=="demo":
@@ -286,7 +317,7 @@ def create_app(root=None, static=None, runner=run_studio, hosted_mode="local", a
                                 return {"id":p.name}
                         except (OSError,ValueError): pass
                 if len(jobs)>=3: raise HTTPException(503,"Demo retry limit reached; restart the Space")
-            if hosted_mode=="private" and sum(p.is_dir() for p in root.iterdir())>=50:
+            if hosted_mode=="private" and sum(p.is_dir() for p in root.iterdir())>=(5 if isolated_session else 50):
                 raise HTTPException(409,"Workspace run limit reached; remove old results or restart the Space")
             if any(j["status"]=="running" for j in jobs.values()):
                 raise HTTPException(409,"A research run is already active.")
