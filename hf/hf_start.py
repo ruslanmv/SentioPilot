@@ -7,6 +7,8 @@ from sentiopilot.web_api import create_app
 def deployment_mode(marker=None):
     marker = Path(marker) if marker is not None else Path(__file__).with_name("deployment-mode.txt")
     policy = marker.read_text(encoding="utf-8").strip()
+    if policy == "public-accounts":
+        return "public-accounts"
     if policy == "public-demo":
         # A stale or misconfigured Space variable must not enable private research.
         return "demo"
@@ -38,6 +40,10 @@ def use_hf_access(marker=None):
 
 def main():
     mode = deployment_mode()
+    if mode == "public-accounts":
+        from sentiopilot.public_studio import create_public_app
+        uvicorn.run(create_public_app(),host="0.0.0.0",port=7860,workers=1,access_log=False)
+        return
     key=os.getenv("SENTIO_ACCESS_KEY","")
     hf_access = mode == "private" and use_hf_access()
     if mode=="private" and not hf_access and len(key)<24:

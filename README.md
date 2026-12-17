@@ -209,3 +209,7 @@ SentioPilot is exploratory research software. Self-selected comments do not repr
 If you use SentioPilot in research, cite the software using [CITATION.cff](CITATION.cff) and record the software version, source scope, analysis settings and limitations.
 
 Released under the [MIT License](LICENSE) for source code. Third-party comments and model weights remain subject to their own terms.
+
+### Public account research beta (optional)
+
+A separate public Space can be deployed with Hugging Face sign-in and personal OllaBridge pairing. See [public account deployment](hf/DEPLOYMENT.md#optional-public-account-beta). The existing private Space is unchanged.
